@@ -1,0 +1,303 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../config/site';
+import { COTTAGE_FOOD_STATES, type CottageFoodState } from '../../data/cottage-food-states';
+import { FOOD_CATEGORIES, TOP_10_STATE_SLUGS } from '../../data/stateFoodCombos';
+
+export function getStaticPaths() {
+  return COTTAGE_FOOD_STATES.map((st, idx) => ({
+    params: { slug: st.slug },
+    props: {
+      state: st,
+      neighbors: [
+        COTTAGE_FOOD_STATES[(idx + 1) % COTTAGE_FOOD_STATES.length],
+        COTTAGE_FOOD_STATES[(idx + 2) % COTTAGE_FOOD_STATES.length],
+        COTTAGE_FOOD_STATES[(idx + COTTAGE_FOOD_STATES.length - 1) % COTTAGE_FOOD_STATES.length],
+      ],
+    },
+  }));
+}
+
+interface Props {
+  state: CottageFoodState;
+  neighbors: CottageFoodState[];
+}
+
+const { state, neighbors } = Astro.props;
+
+// Differentiated regulatory tier logic so 51 state pages carry distinct, authentic guidance (Anti-AI)
+const foodFreedomSlugs = new Set(['wyoming', 'north-dakota', 'utah', 'montana', 'maine', 'oklahoma', 'iowa']);
+const strictPermitSlugs = new Set(['new-york', 'new-jersey', 'massachusetts', 'maryland', 'pennsylvania', 'connecticut', 'minnesota', 'wisconsin', 'rhode-island', 'delaware']);
+const tieredWholesaleSlugs = new Set(['california', 'ohio', 'florida', 'virginia', 'illinois', 'michigan', 'washington', 'oregon', 'indiana', 'texas', 'georgia']);
+
+const tier = foodFreedomSlugs.has(state.slug)
+  ? {
+      badge: 'Food Freedom Framework',
+      intro: `${state.name} operates under one of the broadest home-food laws in the United States (${state.programName}), giving small makers flexibility on sales volume (${state.salesCap}) — while still requiring clear consumer disclosure and accurate allergen labeling at the point of sale.`,
+      trapTitle: `Top ${state.name} Labeling Mistake Even Under Food Freedom`,
+      trapBody: `Many makers in ${state.name} assume "Food Freedom" means skipping ingredient or allergen labels. Federal FALCPA and the FASTER Act (Sesame) still apply to packaged foods, and buyers with nut, wheat, dairy, or sesame allergies still expect full descending ingredient lists and exact net weight.`,
+    }
+  : strictPermitSlugs.has(state.slug)
+  ? {
+      badge: 'Permit & Registration State',
+      intro: `${state.name} enforces structured home-kitchen oversight through the ${state.agencyName} (${state.programName}). Before selling your first batch, confirm your ${state.permitRequired.toLowerCase()} status and verify your label wording matches the exact statutory disclosure below.`,
+      trapTitle: `Common ${state.name} Inspection & Label Rejection Trap`,
+      trapBody: `In permit-regulated states like ${state.name}, inspectors routinely reject labels that omit compound sub-ingredients (for example writing "chocolate chips" instead of listing sugar, cocoa butter, and soy lecithin in parentheses) or use frostings/fillings that require refrigeration.`,
+    }
+  : tieredWholesaleSlugs.has(state.slug)
+  ? {
+      badge: 'Modernized / High-Cap State',
+      intro: `${state.name} has modernized its cottage food framework (${state.programName}) with a ${state.salesCap} threshold and specific rules for retail or wholesale channels (${state.allowsWholesale}). Exact disclaimer formatting and dual-unit net weight are the two items inspectors check first.`,
+      trapTitle: `Scaling Tip for ${state.name} Bakers Entering Coffee Shops or Markets`,
+      trapBody: `When expanding beyond farmers markets in ${state.name}, confirm whether your county or retail buyer requires a standard FDA 2020 Nutrition Facts panel alongside the mandatory home-kitchen disclaimer — you can combine both on one 3⅓×4" Avery 5164 or 4×6" thermal sticker in PantryLabel Studio.`,
+    }
+  : {
+      badge: 'Standard Cottage Food Law',
+      intro: `Home bakers, jam kitchens, and small-batch food producers in ${state.name} sell under the ${state.programName} overseen by the ${state.agencyName}. Below are the exact statutory disclaimer text, current ${state.salesCap} cap, and a 1-click shortcut to print compliant Avery or thermal stickers locally.`,
+      trapTitle: `Quick ${state.name} Farmers Market Label Check`,
+      trapBody: `Before printing a 200-label roll in ${state.name}, verify three details that trip up first-time market vendors: dual net weight in both oz and grams, specific tree nut species (e.g., Almonds or Pecans instead of generic "Tree Nuts"), and Sesame under the federal FASTER Act.`,
+    };
+
+const articleLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: `${state.name} Cottage Food Label Requirements & Disclaimer (${SITE.year})`,
+  description: `Exact ${state.name} (${state.abbr}) cottage food label wording, annual sales cap (${state.salesCap}), allowed foods, and wholesale rules.`,
+  dateModified: '2026-12-01',
+  author: { '@type': 'Organization', name: SITE.name },
+  publisher: { '@type': 'Organization', name: SITE.name },
+  mainEntityOfPage: `${SITE.url}/states/${state.slug}/`,
+};
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: '50-State Cottage Food Laws', item: `${SITE.url}/states/` },
+    { '@type': 'ListItem', position: 3, name: `${state.name} Cottage Food Label Requirements`, item: `${SITE.url}/states/${state.slug}/` },
+  ],
+};
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: [
+    {
+      '@type': 'Question',
+      name: `What is the exact mandatory disclaimer for ${state.name} cottage food labels?`,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: `Under the ${state.programName}, labels must include the statement: "${state.disclaimerText}" alongside product identity, descending ingredients, FDA 9 major allergens, dual net weight, and producer contact information.`,
+      },
+    },
+    {
+      '@type': 'Question',
+      name: `What is the annual sales cap for ${state.name} cottage food businesses?`,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: `${state.name}'s cottage food sales limit is: ${state.salesCap}. Permit requirement: ${state.permitRequired}.`,
+      },
+    },
+    {
+      '@type': 'Question',
+      name: `Do ${state.name} cottage bakers need an FDA Nutrition Facts panel?`,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: `Most direct-to-consumer cottage food items in ${state.name} do not require a Nutrition Facts box unless you make a health or nutrient claim (such as High Protein, Keto, Low Sugar, or Gluten-Free) or sell through a wholesale retailer that requests one.`,
+      },
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title={state.name.length > 16 ? `${state.name} Cottage Food Labels (${SITE.year}) | PantryLabel` : `${state.name} Cottage Food Label Laws (${SITE.year}) | PantryLabel`}
+  description={`Exact ${state.name} (${state.abbr}) cottage food label disclaimer, annual sales cap, allowed foods, and free Avery & thermal sticker generator.`}
+  jsonLd={[articleLd, breadcrumbLd, faqLd]}
+>
+  <section class="border-b border-[#E5DDD2] bg-white py-10">
+    <div class="mx-auto max-w-4xl px-4 sm:px-6">
+      <nav aria-label="Breadcrumb" class="text-xs text-[#7A6F64] mb-3">
+        <a href="/" class="hover:text-[#1F1B16]">Home</a> /
+        <a href="/states/" class="hover:text-[#1F1B16]">50-State Cottage Food Laws</a> /
+        <span class="text-[#1F1B16] font-semibold">{state.name}</span>
+      </nav>
+
+      <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-semibold text-[#2F5D50]">
+        <span class="rounded bg-[#F2F7F5] px-2.5 py-0.5">{state.abbr} · {tier.badge}</span>
+        <span class="hidden sm:inline" aria-hidden="true">•</span>
+        <span>Regulator: {state.agencyName}</span>
+      </div>
+
+      <h1 class="mt-2 font-editorial text-3xl sm:text-4xl font-bold text-[#1F1B16]">
+        {state.name} Cottage Food Label Requirements ({SITE.year})
+      </h1>
+      <p class="mt-3 text-sm sm:text-base leading-relaxed text-[#5C544B]">
+        {tier.intro}
+      </p>
+
+      <div class="mt-4 rounded-xl border border-[#2F5D50]/25 bg-[#F2F7F5]/75 p-4 text-xs sm:text-sm text-[#23473D]">
+        <strong class="block text-[#1F1B16]">{tier.trapTitle}</strong>
+        <p class="mt-1 leading-relaxed">{tier.trapBody}</p>
+      </div>
+
+      <!-- Verbatim Disclaimer Box -->
+      <div class="mt-6 rounded-xl border-2 border-[#1F1B16] bg-[#FBF8F3] p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-bold uppercase tracking-wider text-[#5C544B]">
+          <span>Required {state.name} Home-Kitchen Disclaimer</span>
+          <button
+            type="button"
+            data-copy={state.disclaimerText}
+            id="btn-copy-disclaimer"
+            class="rounded bg-white border border-[#DCD2C4] px-2.5 py-1 text-[11px] font-semibold text-[#1F1B16] hover:border-[#B84323]"
+          >
+            Copy Exact Text
+          </button>
+        </div>
+        <p class="mt-2.5 font-mono text-sm font-bold text-[#1F1B16] leading-relaxed">
+          “{state.disclaimerText}”
+        </p>
+        <div class="mt-4 flex flex-wrap items-center gap-3">
+          <a href={`/studio/?state=${state.slug}&mode=sticker`} class="pl-btn-primary rounded-lg px-4 py-2.5 text-xs sm:text-sm font-bold inline-flex items-center gap-1.5">
+            <span>Open Studio with {state.name} Disclaimer</span><span aria-hidden="true">→</span>
+          </a>
+          <a href="/exemption-checker/" class="text-xs font-semibold text-[#2F5D50] underline hover:text-[#1F1B16]">
+            Check if you need an FDA Nutrition Panel →
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <article class="mx-auto max-w-4xl px-4 py-10 sm:px-6 space-y-8">
+    <!-- Quick Facts Table -->
+    <div class="pl-card overflow-hidden">
+      <div class="border-b border-[#EFE8DE] bg-[#FBF8F3] px-5 py-3 font-editorial text-lg font-bold text-[#1F1B16]">
+        {state.name} Cottage Food Rules at a Glance
+      </div>
+      <table class="w-full text-left text-sm border-collapse">
+        <tbody class="divide-y divide-[#EFE8DE]">
+          <tr>
+            <th class="w-1/3 px-5 py-3.5 font-semibold text-[#5C544B] bg-[#FBF8F3]/50">Annual Sales Cap</th>
+            <td class="px-5 py-3.5 font-bold text-[#2F5D50]">{state.salesCap}</td>
+          </tr>
+          <tr>
+            <th class="px-5 py-3.5 font-semibold text-[#5C544B] bg-[#FBF8F3]/50">Permit / Training</th>
+            <td class="px-5 py-3.5 text-[#1F1B16]">{state.permitRequired}</td>
+          </tr>
+          <tr>
+            <th class="px-5 py-3.5 font-semibold text-[#5C544B] bg-[#FBF8F3]/50">Online Sales &amp; Shipping</th>
+            <td class="px-5 py-3.5 text-[#1F1B16]">{state.allowsOnline}</td>
+          </tr>
+          <tr>
+            <th class="px-5 py-3.5 font-semibold text-[#5C544B] bg-[#FBF8F3]/50">Wholesale / Retail Stores</th>
+            <td class="px-5 py-3.5 text-[#1F1B16]">{state.allowsWholesale}</td>
+          </tr>
+          <tr>
+            <th class="px-5 py-3.5 font-semibold text-[#5C544B] bg-[#FBF8F3]/50">Regulatory Agency</th>
+            <td class="px-5 py-3.5 text-[#1F1B16]">{state.agencyName}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Allowed vs Prohibited -->
+    <div class="grid gap-5 md:grid-cols-2">
+      <div class="pl-card p-5 space-y-2.5">
+        <h2 class="font-editorial text-lg font-bold text-[#2F5D50]">Commonly Allowed in {state.name}</h2>
+        <ul class="space-y-2 text-sm text-[#5C544B]">
+          {state.allowedHighlights.map((item) => (
+            <li class="flex gap-2"><span class="text-[#2F5D50] font-bold">✓</span><span>{item}</span></li>
+          ))}
+        </ul>
+      </div>
+      <div class="pl-card p-5 space-y-2.5">
+        <h2 class="font-editorial text-lg font-bold text-[#963419]">Restricted / Prohibited</h2>
+        <ul class="space-y-2 text-sm text-[#5C544B]">
+          {state.prohibitedHighlights.map((item) => (
+            <li class="flex gap-2"><span class="text-[#963419] font-bold">✕</span><span>{item}</span></li>
+          ))}
+        </ul>
+      </div>
+    </div>
+
+    <!-- Specific Labeling Guidance -->
+    <section class="pl-card p-6 space-y-4 text-sm leading-relaxed text-[#5C544B]">
+      <h2 class="font-editorial text-xl font-bold text-[#1F1B16]">How to Format Compliant {state.name} Food Labels</h2>
+      <p>{state.labelNotes}</p>
+      <p>
+        In addition to {state.name}’s state-specific disclosure, federal FDA guidelines (<strong>21 CFR 101.4</strong> and <strong>FALCPA + FASTER Act</strong>) govern how ingredients and allergens must be written on packaged food. Always list ingredients in strict <strong>descending order of predominance by weight</strong> — not by volume — and break out sub-ingredients inside parentheses whenever you use compound ingredients such as salted butter, semi-sweet chocolate chips, or commercial baking powder.
+      </p>
+      <p>
+        Every package should also include a bold <code>CONTAINS:</code> allergen line covering all nine major U.S. food allergens: Milk, Eggs, Fish, Crustacean Shellfish, Tree Nuts (naming the exact species such as Almonds, Walnuts, or Pecans), Peanuts, Wheat, Soybeans, and <strong>Sesame</strong> (which became the 9th mandatory federal allergen in January 2023). Finally, show net weight in both U.S. customary and metric units — for example, <code>Net Wt. 8 oz (227g)</code> — to satisfy Fair Packaging and Labeling Act (FPLA) expectations.
+      </p>
+      <div class="rounded-lg bg-[#FBF8F3] border border-[#E5DDD2] p-4">
+        <div class="font-bold text-[#1F1B16] mb-1">Recommended Label Print Sizes for {state.name} Makers</div>
+        <p class="text-xs leading-relaxed">
+          For standard cookie bags, bread loaves, and pastry boxes, <strong>2" × 4" (Avery 5163 / 10-up or 2×4 thermal roll)</strong> comfortably fits a full ingredient list plus {state.name}’s required disclaimer at legible 9–12pt print sizes. If your recipe uses many sub-ingredients or you also add an FDA Nutrition Facts panel, step up to <strong>3⅓" × 4" (Avery 5164 / 6-up)</strong> or a <strong>3" × 4" thermal label</strong>.
+        </p>
+      </div>
+    </section>
+
+    <!-- FAQs -->
+    <section class="space-y-3">
+      <h2 class="font-editorial text-xl font-bold text-[#1F1B16]">{state.name} Labeling FAQs</h2>
+      {faqLd.mainEntity.map((q) => (
+        <div class="pl-card p-5">
+          <h3 class="font-semibold text-sm text-[#1F1B16]">{q.name}</h3>
+          <p class="mt-2 text-sm leading-relaxed text-[#5C544B]">{q.acceptedAnswer.text}</p>
+        </div>
+      ))}
+    </section>
+
+    <!-- Related States & Guides -->
+    <section class="pt-4 border-t border-[#E5DDD2] space-y-5">
+      {TOP_10_STATE_SLUGS.includes(state.slug as any) && (
+        <div>
+          <h2 class="font-editorial text-lg font-bold text-[#1F1B16] mb-3">{state.name} Product-Specific Label Guides</h2>
+          <div class="grid gap-3 sm:grid-cols-3">
+            {FOOD_CATEGORIES.map((food) => (
+              <a href={`/foods/${state.slug}-${food.slug}-label/`} class="pl-card p-4 hover:border-[#B84323] transition">
+                <div class="text-[10px] font-bold uppercase tracking-wider text-[#B84323]">{state.abbr} · {food.shortName}</div>
+                <div class="mt-1 font-bold text-sm text-[#1F1B16]">{state.name} {food.name} Labels →</div>
+              </a>
+            ))}
+          </div>
+        </div>
+      )}
+      <div>
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h2 class="font-editorial text-lg font-bold text-[#1F1B16]">Compare Other States &amp; Guides</h2>
+          <a href="/2026-cottage-food-laws-index/" class="text-xs font-semibold text-[#2F5D50] underline hover:text-[#1F1B16]">
+            Compare All 50 States in 2026 Master Table →
+          </a>
+        </div>
+        <div class="grid gap-3 sm:grid-cols-3">
+          {neighbors.map((n) => (
+            <a href={`/states/${n.slug}/`} class="pl-card p-4 hover:border-[#B84323] transition">
+              <div class="font-bold text-sm text-[#1F1B16]">{n.name} ({n.abbr})</div>
+              <div class="text-xs text-[#2F5D50] mt-0.5">{n.salesCap}</div>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  </article>
+</BaseLayout>
+
+<script is:inline>
+  (function () {
+    var btn = document.getElementById('btn-copy-disclaimer');
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      var txt = btn.getAttribute('data-copy') || '';
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(txt).then(function () {
+          btn.textContent = 'Copied!';
+          setTimeout(function () { btn.textContent = 'Copy Exact Text'; }, 1800);
+        });
+      }
+    });
+  })();
+</script>

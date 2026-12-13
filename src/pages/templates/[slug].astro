@@ -1,0 +1,417 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../config/site';
+import { RECIPE_PRESETS } from '../../data/recipe-presets';
+import { USDA_INGREDIENTS } from '../../data/usda-ingredients';
+import { computeRecipeAnalysis, renderComboLabelSvg } from '../../lib/fda-engine';
+
+interface CategoryTemplate {
+  slug: string;
+  presetId: string;
+  name: string;
+  title: string;
+  description: string;
+  badge: string;
+  recommendedSize: string;
+  averyStock: string;
+  moistureLoss: string;
+  intro: string;
+  mustHaves: string[];
+  traps: string[];
+  workedSpecs: [string, string][];
+  faqs: { q: string; a: string }[];
+}
+
+export function getStaticPaths() {
+  const TEMPLATES: CategoryTemplate[] = [
+  {
+    slug: 'cookie-label-template',
+    presetId: 'brown-butter-cookies',
+    name: 'Cookie Label Template',
+    title: 'Cottage Bakery Cookie Label Template (Avery 5163 & Thermal) | PantryLabel',
+    description: 'Create FDA-compliant cookie bag & box labels with descending ingredients, 9 allergens, 12% bake loss & 50-state disclaimers. Avery 5163 & thermal PDF.',
+    badge: 'Cottage Bakery Best-Seller',
+    recommendedSize: '2" × 4" (Avery 5163) or 3⅓" × 4" Combo',
+    averyStock: 'Avery 5163 (10-up) / 5164 (6-up)',
+    moistureLoss: '10–14% oven moisture loss',
+    intro: 'Cookies are the #1 cottage food product across U.S. farmers markets — and also the #1 source of allergen citations when sub-ingredients inside chocolate chips, sprinkles, or browned butter are omitted. Pre-load our Brown Butter Chocolate Chip Cookie preset to auto-expand compound sub-ingredients, flag Wheat/Milk/Eggs/Soy, and export crisp 300 DPI Avery 5163 or thermal labels.',
+    mustHaves: [
+      'Sub-ingredients for chocolate chips, frosting, or Oreo/graham inclusions listed in parentheses (21 CFR 101.4).',
+      'Bold CONTAINS: statement immediately below ingredients naming Wheat, Milk, Eggs, Soy, and specific Tree Nut species (e.g., Pecans or Walnuts).',
+      'Dual net weight for the full bag or box (e.g., Net Wt. 10.5 oz (298g)), not just one cookie.',
+      'Exact state-required home-kitchen disclaimer in required font size/case.',
+    ],
+    traps: [
+      'Forgetting Soy Lecithin hidden inside semi-sweet chocolate chips (Soy is an FDA Top-9 allergen).',
+      'Using cream-cheese or mascarpone fillings in states that prohibit TCS (time/temperature controlled) home baked goods.',
+      'Printing nutrition values from raw dough weight instead of accounting for 12% oven bake moisture loss.',
+    ],
+    workedSpecs: [
+      ['Best Bag Sticker', '2" × 4" (Avery 5163, 10 per US Letter sheet)'],
+      ['Combo Retail Sticker', '3⅓" × 4" (Avery 5164) — FDA Nutrition + Disclaimer together'],
+      ['Typical Bake Loss', '12% (52g baked cookie from ~59g raw scoop)'],
+      ['Key Allergens to Check', 'Wheat, Milk (butter), Eggs, Soy (chocolate chips), Tree Nuts'],
+    ],
+    faqs: [
+      {
+        q: 'Do cottage cookie bakers need a Nutrition Facts panel?',
+        a: 'Usually no if your annual food sales are under $50,000 and you make zero nutrient claims (like Keto, High Protein, or Sugar-Free). You still must print ingredients, allergens, net weight, producer info, and your state disclaimer.',
+      },
+      {
+        q: 'What Avery label size works best on kraft cookie bags?',
+        a: 'Avery 5163 (2" × 4") fits flat cello bags and kraft gusset bags cleanly; use Avery 5164 (3⅓" × 4") if you have 12+ ingredients or want a Combo FDA Nutrition + Disclaimer label.',
+      },
+    ],
+  },
+  {
+    slug: 'jam-jar-label-template',
+    presetId: 'strawberry-balsamic-jam',
+    name: 'Jam & Preserves Jar Label Template',
+    title: 'Homemade Jam & Jelly Jar Label Template (2×3" & 2" Round) | PantryLabel',
+    description: 'Design compliant 8 oz & 4 oz jam jar labels with simmer reduction math, dual net weight & 50-state cottage food wording. Export Avery 22822 & 22807.',
+    badge: 'Jars & Preserves',
+    recommendedSize: '2" × 3" (Avery 22822) + 2" Round Lid (Avery 22807)',
+    averyStock: 'Avery 22822 (8-up) & Avery 22807 (12-up Round)',
+    moistureLoss: '20–28% kettle simmer reduction',
+    intro: 'Fruit jams, jellies, and marmalades lose 20–28% of their raw fruit weight as steam during kettle simmering — which significantly raises calories and total sugars per tablespoon. PantryLabel applies simmer reduction automatically and formats clean 2" × 3" waterproof jar stickers and 2" round lid seals.',
+    mustHaves: [
+      'Exact fruit-to-sugar descending weight order (many classic jams actually have Sugar as the #2 or #1 ingredient by weight).',
+      'Dual net weight in ounces and grams (jams are semi-solid foods measured by Net Wt., not fluid ounces).',
+      'Clear identification of pectin type and acidifier (e.g., Lemon Juice, Fruit Pectin) plus state cottage disclaimer.',
+    ],
+    traps: [
+      'Labeling jam by "8 fl oz" (jar volume) instead of actual Net Wt. in oz and grams — health inspectors flag volume-only jam labels immediately.',
+      'Forgetting that pepper jellies, low-sugar jams, or alcohol-infused jams require pH / water-activity testing in several states.',
+      'Using uncoated paper labels on refrigerated jars — condensation smears inkjet text unless you use waterproof matte vinyl or direct thermal BOPP.',
+    ],
+    workedSpecs: [
+      ['8 oz Mason Jar Body', '2" × 3" (Avery 22822 or Munbyn 2×3 thermal)'],
+      ['Jar Lid Top Seal', '2" Round (Avery 22807, 12 per sheet)'],
+      ['Typical Simmer Reduction', '24% moisture loss from raw kettle weight'],
+      ['FDA Serving Size (RACC)', '1 tbsp (20g) for jams, jellies & preserves'],
+    ],
+    faqs: [
+      {
+        q: 'Should jam jars be labeled in Net Wt. (oz/g) or Fluid Ounces (fl oz)?',
+        a: 'Under FDA 21 CFR 101.7, semi-solid foods like jam, jelly, and fruit butter must be labeled by Net Weight (e.g., Net Wt. 8.5 oz (241g)), not fluid volume.',
+      },
+      {
+        q: 'What is the official FDA serving size for jam?',
+        a: 'The FDA Reference Amount Customarily Consumed (RACC) for jams, jellies, and preserves is 1 tablespoon (20g).',
+      },
+    ],
+  },
+  {
+    slug: 'sourdough-bread-label',
+    presetId: 'country-sourdough',
+    name: 'Sourdough Bread Label Template',
+    title: 'Sourdough Bread Bag Label Template (50-State Cottage Laws) | PantryLabel',
+    description: 'Print compliant sourdough boule & loaf labels with starter sub-ingredients, Wheat allergen notice, 15% bake loss & state disclaimers. Avery 5163 PDF.',
+    badge: 'Micro-Bakery Staple',
+    recommendedSize: '2" × 4" (Avery 5163) or 2" × 3" Thermal',
+    averyStock: 'Avery 5163 (10-up) / 2×4" Thermal Roll',
+    moistureLoss: '14–16% oven spring & crust loss',
+    intro: 'Artisan sourdough micro-bakeries often assume a 3-ingredient loaf is effortless to label — until an inspector asks how sourdough starter is declared or flags sesame-crusted loaves under the 2023 FASTER Act. Pre-load our Country Levain preset to properly expand starter sub-ingredients (Flour, Water) and calculate exact baked net weight.',
+    mustHaves: [
+      'Proper declaration of sourdough starter / levain (either broken into Flour & Water or listed as Sourdough Culture (Wheat Flour, Water)).',
+      'Mandatory CONTAINS: Wheat — plus Sesame if rolling loaves in everything bagel seasoning or sesame seeds.',
+      'Baked loaf Net Weight (remember a 950g raw boule bakes down to ~805g / 28.4 oz after 15% oven moisture loss).',
+    ],
+    traps: [
+      'Printing raw dough weight (e.g., 900g) on the bag instead of final cooled loaf weight — short-weight violations carry fines.',
+      'Adding jalapeño-cheddar or roasted garlic inclusions without checking whether your state allows cheese or garlic in cottage bread.',
+      'Omitting Sesame in the CONTAINS: line on seeded sourdough loaves.',
+    ],
+    workedSpecs: [
+      ['Best Bread Bag Sticker', '2" × 4" (Avery 5163) placed flat on windowed kraft bread bags'],
+      ['Typical Oven Loss', '15% (1,000g raw dough → ~850g / 1 lb 14 oz baked loaf)'],
+      ['FDA Serving Size (RACC)', '1 slice (50g) for standard artisan bread'],
+      ['Key Allergens', 'Wheat (+ Milk for cheese loaves, Sesame for seeded crusts)'],
+    ],
+    faqs: [
+      {
+        q: 'How do I list sourdough starter on a bread ingredient label?',
+        a: 'List it with parenthetical sub-ingredients such as "Sourdough Starter (Unbleached Wheat Flour, Water)" or combine its flour and water weights into your total Flour and Water lines.',
+      },
+      {
+        q: 'How much weight does sourdough lose in the oven?',
+        a: 'Open-hearth and Dutch-oven sourdough boules typically lose 13–16% of their raw dough weight during baking and cooling.',
+      },
+    ],
+  },
+  {
+    slug: 'hot-sauce-nutrition-label',
+    presetId: 'habanero-hot-sauce',
+    name: 'Hot Sauce Bottle Label Template',
+    title: 'Hot Sauce Nutrition Facts & Bottle Label Template (Tabular) | PantryLabel',
+    description: 'Generate FDA 2020 Tabular horizontal nutrition labels for 5 oz woozy hot sauce bottles, plus dual fl oz / mL declarations and 300 DPI vector SVG.',
+    badge: 'Tabular Bottle Format',
+    recommendedSize: 'FDA Tabular (Horizontal) on 2" × 4" Waterproof Roll',
+    averyStock: '2" × 4" Waterproof BOPP / Avery 5163',
+    moistureLoss: '8–12% simmer reduction',
+    intro: 'Standard 5 oz woozy hot sauce bottles have very little vertical wrap height — a tall vertical Nutrition Facts box barely fits. Switching to FDA 21 CFR 101.9 Tabular (horizontal) format lets you print a razor-sharp, compliant nutrition panel on narrow bottles without crushing the font below federal minimums.',
+    mustHaves: [
+      'FDA 2020 Tabular horizontal Nutrition Facts layout sized cleanly for 5 oz woozy bottle wrap height.',
+      'Official FDA hot sauce serving size: 1 tsp (5 mL / ~5g), typically ~28–30 servings per 5 oz bottle.',
+      'Liquid Net Contents in both fluid ounces and milliliters (e.g., 5 fl oz (148 mL)) plus allergen check for soy/mustard/fish sauce.',
+    ],
+    traps: [
+      'Trying to sell acidified hot sauce under a home cottage food law — most states require commercial kitchen bottling + Better Process Control School (BPCS) & FDA Scheduled Process filing.',
+      'Shrinking a vertical Nutrition Facts PNG onto a 5 oz bottle until 6pt text turns unreadable.',
+      'Forgetting to declare Vinegar type (Apple Cider Vinegar vs Distilled White Vinegar) and sulfites if present.',
+    ],
+    workedSpecs: [
+      ['5 oz Woozy Wrap Size', 'Approx. 2" × 4.75" to 2.5" × 5" waterproof BOPP roll'],
+      ['Best FDA Panel Style', 'Tabular (Horizontal) — included in PantryLabel Studio'],
+      ['FDA Serving Size (RACC)', '1 tsp (5 mL) — ~28 servings per 5 oz bottle'],
+      ['Compliance Note', 'Acidified foods (pH ≤ 4.6) usually require commercial processing'],
+    ],
+    faqs: [
+      {
+        q: 'Why does hot sauce show 0 Calories on most FDA labels?',
+        a: 'Under 21 CFR 101.9(c)(1), any product with fewer than 5 calories per 1 tsp (5g) serving rounds legally to 0 Calories.',
+      },
+      {
+        q: 'Can I export a vector SVG to place inside my custom bottle artwork?',
+        a: 'Yes — Pro unlocks clean, transparent-ready 300 DPI vector SVG exports you can drop straight into Illustrator, Affinity, Canva, or Sticker Mule.',
+      },
+    ],
+  },
+  {
+    slug: 'granola-bag-label',
+    presetId: 'tahini-maple-granola',
+    name: 'Granola Pouch Label Template',
+    title: 'Granola Bag Label & FDA Nutrition Template (Combo 3⅓×4") | PantryLabel',
+    description: 'Create granola stand-up pouch labels with FDA 2020 nutrition panels, Sesame & specific Tree Nuts allergen warnings & Avery 5164 Combo PDFs.',
+    badge: 'Sesame + Tree Nuts Ready',
+    recommendedSize: '3⅓" × 4" Combo (Avery 5164) or 4" × 6" Thermal',
+    averyStock: 'Avery 5164 (6-up) / 4×6" Direct Thermal',
+    moistureLoss: '12–15% oven toasting loss',
+    intro: 'Small-batch granola pouches pack dense ingredient lists — oats, maple syrup, nut butters, tahini, pumpkin seeds, spices — making them a magnet for Tree Nut species and Sesame allergen omissions. Use our Combo Retail Label mode to place a crisp FDA 2020 panel beside your full ingredient list and state disclaimer on a single back-of-pouch sticker.',
+    mustHaves: [
+      'Specific Tree Nut species declared (e.g., Tree Nuts (Almonds, Pecans, Coconut)) — never just generic "Tree Nuts".',
+      'Mandatory Sesame declaration if using tahini, toasted sesame oil, or sesame seeds (FASTER Act).',
+      'Added Sugars line accurately separating maple syrup / honey / brown sugar from naturally occurring fruit sugars.',
+    ],
+    traps: [
+      'Listing honey or maple syrup as 0g Added Sugars — under FDA 2020 rules, single-ingredient syrups and honey added to granola count as Added Sugars.',
+      'Forgetting to check "Group ingredients under 2%" when spices (cinnamon, sea salt, cardamom) clutter the label.',
+      'Underpricing 12 oz stand-up pouches — nuts and maple syrup often push COGS above $4.50/bag before labor.',
+    ],
+    workedSpecs: [
+      ['Stand-Up Pouch Back Sticker', '3⅓" × 4" (Avery 5164) or 4" × 6" Combo Label'],
+      ['Typical Toasting Loss', '14% moisture evaporation during slow oven baking'],
+      ['FDA Serving Size (RACC)', '1/3 cup to 1/2 cup (30g–55g depending on density)'],
+      ['Key Allergens', 'Tree Nuts (specific species), Sesame (tahini/seeds), Wheat (if non-GF oats)'],
+    ],
+    faqs: [
+      {
+        q: 'Do honey and maple syrup count as Added Sugars in granola?',
+        a: 'Yes. Under FDA 2020 Nutrition Facts rules, honey, maple syrup, and agave added as ingredients in a multi-ingredient product like granola must be declared in the Added Sugars row.',
+      },
+      {
+        q: 'Can I put Nutrition Facts and Cottage Food wording on one granola bag sticker?',
+        a: 'Yes — toggle Combo Retail Label in PantryLabel Studio to fit both cleanly on one 3⅓" × 4" (Avery 5164) or 4" × 6" thermal sticker.',
+      },
+    ],
+  },
+  {
+    slug: 'honey-label-requirements',
+    presetId: 'raw-wildflower-honey',
+    name: 'Raw Honey Jar Label Template',
+    title: 'Raw Honey Jar Label Requirements & Template (FDA + States) | PantryLabel',
+    description: 'Create compliant raw & hot honey jar labels with FDA single-ingredient Added Sugar rules, Net Weight (not fl oz) & 2×3" / 2" round Avery PDFs.',
+    badge: 'Apiary & Honey Jars',
+    recommendedSize: '2" × 3" (Avery 22822) + 2" Round Lid (Avery 22807)',
+    averyStock: 'Avery 22822 (8-up) & Avery 22807 (12-up Round)',
+    moistureLoss: '0% (raw / cold-infused)',
+    intro: 'Beekeepers and hot-honey makers run into two notorious FDA rules: honey must be sold by Net Weight (ounces & grams) rather than fluid volume (a 12 oz honey bear holds ~8 fl oz by volume because honey is dense), and raw honey labels should carry the standard infant botulism advisory ("Do not feed honey to infants under 1 year of age").',
+    mustHaves: [
+      'Net Weight in ounces and grams (e.g., Net Wt. 12 oz (340g)) — NOT fluid ounces.',
+      'True Statement of Identity ("Pure Raw Wildflower Honey" or "Chili-Infused Honey" if anything is added).',
+      'Producer / apiary name and physical address (plus floral source or county only if genuinely accurate).',
+    ],
+    traps: [
+      'Calling infused honey "Pure Honey" — adding chili flakes, cinnamon, or vinegar turns it into a multi-ingredient flavored honey requiring a full ingredient statement.',
+      'Labeling an 8 fl oz glass jar as "8 oz" when filled with honey — 8 fl oz of honey actually weighs ~12 oz by weight!',
+      'Using an incorrect Added Sugars line on single-ingredient honey (FDA permits a dagger footnote for pure single-ingredient honey).',
+    ],
+    workedSpecs: [
+      ['12 oz Hex / Bear Jar', '2" × 3" (Avery 22822) or 2" Round lid (Avery 22807)'],
+      ['Density Conversion Tip', '1 cup (8 fl oz) of honey weighs ~339g (~12 oz Net Wt.)'],
+      ['FDA Serving Size (RACC)', '1 tbsp (21g) — 60 Calories, 17g Total Sugars'],
+      ['Recommended Advisory', '"Do not feed honey to infants under one year of age."'],
+    ],
+    faqs: [
+      {
+        q: 'Why is honey labeled by Net Weight instead of fluid ounces?',
+        a: 'FDA 21 CFR 101.7 classifies honey as a viscous food measured by weight (Net Wt. oz and grams). Because honey is ~1.42× denser than water, an 8 fl oz jar holds roughly 12 oz of honey by weight.',
+      },
+      {
+        q: 'Does pure raw honey require an ingredient list?',
+        a: 'Pure single-ingredient honey does not require an ingredient list if the product name is "Honey", but any infused honey (hot honey, cinnamon honey, whipped berry honey) must include a full descending ingredient statement.',
+      },
+    ],
+  },
+];
+
+  return TEMPLATES.map((tpl) => ({
+    params: { slug: tpl.slug },
+    props: { tpl, others: TEMPLATES.filter((x) => x.slug !== tpl.slug) },
+  }));
+}
+
+interface Props {
+  tpl: CategoryTemplate;
+  others: CategoryTemplate[];
+}
+
+const { tpl, others } = Astro.props;
+
+const presetObj = RECIPE_PRESETS.find((p) => p.id === tpl.presetId) || RECIPE_PRESETS[0];
+const sampleAnalysis = computeRecipeAnalysis(
+  presetObj.state,
+  (id) => USDA_INGREDIENTS.find((u) => u.id === id)
+);
+const sampleSvg = renderComboLabelSvg({
+  size: '3.33x4',
+  panel: sampleAnalysis.panel,
+  servingSizeLabel: presetObj.state.servingSizeLabel,
+  productName: presetObj.state.productName,
+  brandName: presetObj.state.brandName,
+  producerAddress: presetObj.state.producerAddress,
+  permitNumber: presetObj.state.permitNumber,
+  ingredientStatement: sampleAnalysis.ingredientStatement,
+  allergenStatement: sampleAnalysis.allergenStatement,
+  netWeightDisplay: sampleAnalysis.netWeightDisplay,
+  disclaimerText: 'MADE IN A HOME KITCHEN THAT IS NOT SUBJECT TO STATE INSPECTION.',
+  watermarked: false,
+}).svg;
+
+const softwareLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: `${tpl.name} — PantryLabel Studio`,
+  applicationCategory: 'BusinessApplication',
+  operatingSystem: 'Any (Web Browser)',
+  offers: { '@type': 'Offer', price: SITE.priceUsd.toFixed(2), priceCurrency: 'USD', url: `${SITE.url}/studio/?preset=${tpl.presetId}` },
+};
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'Label Studio', item: `${SITE.url}/studio/` },
+    { '@type': 'ListItem', position: 3, name: tpl.name, item: `${SITE.url}/templates/${tpl.slug}/` },
+  ],
+};
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: tpl.faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
+
+const shortTitle = `${tpl.name} (FDA & Cottage Food) | PantryLabel`;
+---
+
+<BaseLayout title={shortTitle} description={tpl.description} jsonLd={[softwareLd, breadcrumbLd, faqLd]}>
+  <section class="border-b border-[#E5DDD2] bg-white py-10">
+    <div class="mx-auto max-w-5xl px-4 sm:px-6 grid gap-8 lg:grid-cols-12 items-center">
+      <div class="lg:col-span-7 space-y-4">
+        <nav aria-label="Breadcrumb" class="text-xs text-[#7A6F64]">
+          <a href="/" class="hover:text-[#1F1B16]">Home</a> /
+          <a href="/studio/" class="hover:text-[#1F1B16]">Label Studio</a> /
+          <span class="text-[#1F1B16] font-semibold">{tpl.name}</span>
+        </nav>
+        <div class="inline-flex rounded-full bg-[#F2F7F5] border border-[#2F5D50]/25 px-3 py-1 text-xs font-semibold text-[#2F5D50]">
+          {tpl.badge} · {tpl.recommendedSize}
+        </div>
+        <h1 class="font-editorial text-3xl sm:text-4xl font-bold text-[#1F1B16]">
+          {tpl.name} &amp; Labeling Checklist ({SITE.year})
+        </h1>
+        <p class="text-sm sm:text-base leading-relaxed text-[#5C544B]">{tpl.intro}</p>
+        <div class="flex flex-wrap gap-3 pt-1">
+          <a href={`/studio/?preset=${tpl.presetId}&mode=sticker`} class="pl-btn-primary rounded-lg px-5 py-2.5 text-sm font-bold">
+            Customize This Template Free →
+          </a>
+          <a href={`/studio/?preset=${tpl.presetId}&mode=nutrition`} class="rounded-lg border border-[#DCD2C4] bg-[#FBF8F3] px-4 py-2.5 text-sm font-semibold text-[#1F1B16] hover:border-[#B84323]">
+            FDA Nutrition Panel Only
+          </a>
+        </div>
+      </div>
+
+      <!-- Real Build-Time Vector Preview of This Preset -->
+      <div class="lg:col-span-5">
+        <div class="rounded-2xl border border-[#DCD2C4] bg-[#FBF8F3] p-4 shadow-sm space-y-2">
+          <div class="flex items-center justify-between text-[11px] font-semibold text-[#5C544B]">
+            <span>Live 300 DPI Combo Sample</span>
+            <span class="font-mono text-[#2F5D50]">3⅓" × 4" • Avery 5164</span>
+          </div>
+          <div class="rounded-lg border border-[#E5DDD2] bg-white p-2 overflow-hidden" set:html={sampleSvg} />
+          <div class="text-[11px] text-[#6E6459] text-center">
+            Rendered directly by PantryLabel’s 21 CFR 101.9 engine · <a href={`/studio/?preset=${tpl.presetId}&mode=sticker`} class="font-bold text-[#B84323] underline">Edit ingredients →</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <article class="mx-auto max-w-4xl px-4 py-10 sm:px-6 space-y-8 text-sm text-[#463F38]">
+    <div class="pl-card overflow-hidden">
+      <div class="border-b border-[#EFE8DE] bg-[#FBF8F3] px-5 py-3 font-editorial text-lg font-bold text-[#1F1B16]">
+        Recommended Print Specs &amp; Compliance Benchmarks
+      </div>
+      <table class="w-full text-left text-xs sm:text-sm border-collapse">
+        <tbody class="divide-y divide-[#EFE8DE]">
+          {tpl.workedSpecs.map(([k, v]) => (
+            <tr>
+              <th class="w-2/5 px-5 py-3 font-semibold text-[#5C544B] bg-[#FBF8F3]/60">{k}</th>
+              <td class="px-5 py-3 font-medium text-[#1F1B16]">{v}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="grid gap-6 sm:grid-cols-2">
+      <div class="pl-card p-5 space-y-2.5 bg-[#F2F7F5]/50 border-[#2F5D50]/25">
+        <h2 class="font-editorial text-lg font-bold text-[#1F1B16]">Mandatory Label Elements</h2>
+        <ul class="list-disc pl-5 space-y-1.5 text-xs sm:text-sm text-[#23473D]">
+          {tpl.mustHaves.map((m) => <li>{m}</li>)}
+        </ul>
+      </div>
+      <div class="pl-card p-5 space-y-2.5 bg-[#FDF1EC]/50 border-[#B84323]/25">
+        <h2 class="font-editorial text-lg font-bold text-[#1F1B16]">Common Inspection Traps to Avoid</h2>
+        <ul class="list-disc pl-5 space-y-1.5 text-xs sm:text-sm text-[#6E2612]">
+          {tpl.traps.map((t) => <li>{t}</li>)}
+        </ul>
+      </div>
+    </div>
+
+    <div class="pl-card p-6 space-y-3 bg-white">
+      <h2 class="font-editorial text-xl font-bold text-[#1F1B16]">Frequently Asked Questions</h2>
+      {tpl.faqs.map((f) => (
+        <div class="border-b border-[#EFE8DE] pb-3 last:border-b-0 last:pb-0">
+          <h3 class="font-bold text-[#1F1B16]">{f.q}</h3>
+          <p class="mt-1 text-xs sm:text-sm text-[#5C544B] leading-relaxed">{f.a}</p>
+        </div>
+      ))}
+    </div>
+
+    <div class="pl-card p-5 bg-[#FBF8F3] space-y-3 text-xs">
+      <div class="font-bold uppercase tracking-wider text-[#7A6F64]">More Food Packaging Label Templates</div>
+      <div class="flex flex-wrap gap-3 font-semibold">
+        {others.map((o) => (
+          <a href={`/templates/${o.slug}/`} class="underline text-[#1F1B16] hover:text-[#B84323]">{o.name}</a>
+        ))}
+        <a href="/states/" class="underline text-[#2F5D50]">50-State Cottage Laws →</a>
+      </div>
+    </div>
+  </article>
+</BaseLayout>

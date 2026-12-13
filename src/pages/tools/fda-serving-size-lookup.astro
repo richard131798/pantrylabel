@@ -1,0 +1,263 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../config/site';
+
+interface RaccRow {
+  category: string;
+  product: string;
+  racc: string;
+  household: string;
+  presetSlug?: string;
+  note: string;
+}
+
+const RACC_ROWS: RaccRow[] = [
+  { category: 'Bakery', product: 'Cookies (drop, sugar, biscotti, shortbread)', racc: '30g', household: '1–2 cookies (approx. 30g)', presetSlug: 'brown-butter-cookies', note: 'If one bakery cookie weighs 60g–85g, 1 cookie is the serving size (21 CFR 101.9(b)(2)).' },
+  { category: 'Bakery', product: 'Sourdough, sandwich & artisan loaves', racc: '50g', household: '1 slice (50g)', presetSlug: 'country-sourdough', note: 'For unsliced boules, use 2 oz (56g) or 1/12 loaf closest to 50g.' },
+  { category: 'Bakery', product: 'Brownies, blondies & bar cookies', racc: '40g', household: '1 piece (40g)', note: 'If individually wrapped under 80g (200% RACC), the entire wrap is 1 serving.' },
+  { category: 'Bakery', product: 'Muffins, scones, danish & sweet rolls', racc: '110g', household: '1 muffin or 1/2 large muffin', note: 'FDA raised the muffin/scone RACC from 55g to 110g in the 2020 update.' },
+  { category: 'Bakery', product: 'Cinnamon rolls & frosted pastries', racc: '110g', household: '1 roll (110g)', note: 'Include cream cheese icing weight inside the total serving weight.' },
+  { category: 'Bakery', product: 'Cupcakes & medium-weight cakes (iced)', racc: '80g', household: '1 cupcake or 1/8 cake', note: 'Heavy-weight fruitcakes / cheesecakes use 125g RACC.' },
+  { category: 'Bakery', product: 'Pound cake, banana bread & quick breads', racc: '55g', household: '1 slice (~1/10 loaf)', note: 'Banana/zucchini bread falls under quick breads (55g), not muffins.' },
+  { category: 'Bakery', product: 'Pies, tarts & cobblers', racc: '125g', household: '1/8 pie or 1 tart', note: 'Applies to fruit, pecan, pumpkin & custard pies.' },
+  { category: 'Bakery', product: 'Bagels, brioche buns & English muffins', racc: '110g', household: '1 bagel (110g)', note: 'Raised from 55g to 110g in 2020 to reflect real bakery bagel size.' },
+  { category: 'Bakery', product: 'Macarons, meringues & mini cookies', racc: '30g', household: '2–3 macarons (30g)', note: 'Weigh 3 filled macarons to pick the exact count closest to 30g.' },
+  { category: 'Breakfast', product: 'Granola & muesli (heavy dry cereal)', racc: '55g–60g', household: '1/2 to 2/3 cup (55g)', presetSlug: 'tahini-maple-granola', note: 'Granola denser than 43g/cup uses 60g RACC (21 CFR 101.12 Table 2).' },
+  { category: 'Breakfast', product: 'Pancake, waffle & scone dry mixes', racc: '40g dry', household: '1/3 cup mix (makes ~110g)', note: 'Dry mixes declare nutrients per dry mix amount needed to make 1 prepared RACC.' },
+  { category: 'Spreads', product: 'Jam, jelly, marmalade & fruit preserves', racc: '20g', household: '1 tbsp (20g)', presetSlug: 'strawberry-balsamic-jam', note: 'Applies to berry jams, pepper jellies, and fruit butters.' },
+  { category: 'Spreads', product: 'Raw honey, hot honey & agave', racc: '21g', household: '1 tbsp (21g)', presetSlug: 'raw-wildflower-honey', note: 'Pure single-ingredient honey uses the FDA † Added Sugars footnote.' },
+  { category: 'Spreads', product: 'Maple syrup, pancake & simple syrups', racc: '30 mL', household: '2 tbsp (30 mL)', note: 'Table syrups served as toppings use 30 mL; pure maple uses 30 mL (40g).' },
+  { category: 'Spreads', product: 'Peanut, almond, cashew & tahini butter', racc: '32g', household: '2 tbsp (32g)', note: 'Remember to name exact Tree Nut species or Sesame in CONTAINS.' },
+  { category: 'Sauces', product: 'Hot sauce, chili oil & pepper sauces', racc: '5 mL', household: '1 tsp (5 mL)', presetSlug: 'habanero-hot-sauce', note: 'Most 5 mL hot sauces round to 0 Calories under 21 CFR 101.9(c)(1).' },
+  { category: 'Sauces', product: 'Salsa, pico de gallo & dip sauces', racc: '30g', household: '2 tbsp (30g)', note: 'BBQ, ketchup & teriyaki use 17g–37g depending on thick vs thin sauce.' },
+  { category: 'Sauces', product: 'BBQ sauce, marinara & pasta sauce', racc: '37g / 125g', household: '2 tbsp BBQ · 1/2 cup marinara', note: 'Major-use pasta sauces use 125g (1/2 cup); BBQ/glazes use 37g (2 tbsp).' },
+  { category: 'Sauces', product: 'Salad dressings & vinaigrettes', racc: '30 mL', household: '2 tbsp (30 mL)', note: 'Declared in fluid measure (mL / tbsp) if pourable.' },
+  { category: 'Confections', product: 'Fudge, caramels, brittle & toffee', racc: '30g', household: '1–2 pieces (30g)', note: 'Hard candies use 15g; chocolates, fudge & brittles use 30g.' },
+  { category: 'Confections', product: 'Marshmallows & popcorn balls', racc: '30g', household: '2–4 pieces (30g)', note: 'Caramel corn and kettle corn also use 30g RACC.' },
+  { category: 'Confections', product: 'Chocolate bars, barks & truffles', racc: '30g', household: '1/3 bar or 2 truffles (30g)', note: 'Bars weighing 30g–60g are single-serving containers.' },
+  { category: 'Snacks', product: 'Crackers, crispbreads & cheese straws', racc: '30g', household: '6–10 crackers (30g)', note: 'Soup/oyster crackers use 15g; snack crackers use 30g.' },
+  { category: 'Snacks', product: 'Roasted nuts, trail mix & candied pecans', racc: '30g', household: '1/4 cup (30g)', note: 'Applies to candied almonds, glazed pecans & spiced nut mixes.' },
+  { category: 'Snacks', product: 'Dehydrated fruit chips & dried herbs', racc: '40g / 0.5g', household: '1/4 cup fruit · 1/4 tsp spice', note: 'Dried fruits use 40g RACC; dry spice blends & rubs use 1/4 tsp (0.5–1g).' },
+  { category: 'Snacks', product: 'Popcorn (popped, kettle or cheddar)', racc: '30g', household: '2–3 cups popped (30g)', note: 'Unpopped kernels use amount needed to make 30g popped.' },
+  { category: 'Dry Goods', product: 'Dry spice rubs, BBQ rubs & seasoning blends', racc: '0.5g–1g', household: '1/4 tsp (~0.8g)', note: 'Most dry spice blends qualify for Simplified or Insignificant Nutrition exemption.' },
+  { category: 'Dry Goods', product: 'Roasted coffee beans & loose-leaf tea', racc: 'N/A (Exempt)', household: 'Brewed 12 fl oz', note: 'Plain coffee & tea with insignificant nutrients are exempt under 21 CFR 101.9(j)(4).' },
+  { category: 'Dry Goods', product: 'Dried pasta & artisan noodles', racc: '55g dry', household: '2 oz dry (56g)', note: 'Applies to dry egg noodles & sourdough pasta (list Wheat + Eggs).' },
+];
+
+const webAppLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'FDA RACC Serving Size Lookup (21 CFR 101.12)',
+  url: `${SITE.url}/tools/fda-serving-size-lookup/`,
+  applicationCategory: 'BusinessApplication',
+  operatingSystem: 'Any (Web Browser)',
+  offers: { '@type': 'Offer', price: '0.00', priceCurrency: 'USD' },
+};
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'Label Studio', item: `${SITE.url}/studio/` },
+    { '@type': 'ListItem', position: 3, name: 'FDA Serving Size Lookup', item: `${SITE.url}/tools/fda-serving-size-lookup/` },
+  ],
+};
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: [
+    {
+      '@type': 'Question',
+      name: 'What is the FDA RACC serving size for cookies and brownies?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Under 21 CFR 101.12, the FDA Reference Amount Customarily Consumed (RACC) is 30g for cookies and 40g for brownies. However, if a single oversized bakery cookie weighs 60g–110g, FDA discrete-unit rules make 1 whole cookie the declared serving size.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Can I pick a smaller serving size to make calories look lower?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'No. FDA 21 CFR 101.9(b) legally requires serving sizes to be based on the published 21 CFR 101.12 RACC values for each food category, not an arbitrary fraction. Packages between 150% and 200% of the RACC must be labeled as 1 single serving.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'When do I need a Dual-Column Nutrition Facts label?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Packages containing at least 200% and up to 300% of the applicable RACC (for example, a 90g bag of cookies where RACC is 30g) generally require dual-column per-serving and per-container nutrition unless a small-business exemption applies.',
+      },
+    },
+  ],
+};
+
+const embedCode = `<iframe src="${SITE.url}/tools/fda-serving-size-lookup/?embed=1" width="100%" height="520" style="border:1px solid #E5DDD2;border-radius:12px;" loading="lazy" title="FDA RACC Serving Size Lookup by PantryLabel"></iframe>\n<p style="font-size:12px;">Tool by <a href="${SITE.url}/tools/fda-serving-size-lookup/" rel="noopener">PantryLabel — FDA &amp; Cottage Food Label Studio</a></p>`;
+---
+
+<BaseLayout
+  title="FDA RACC Serving Size Lookup (21 CFR 101.12) | PantryLabel"
+  description="Search official FDA 21 CFR 101.12 RACC serving sizes for cookies, sourdough, jam, granola, honey, muffins & hot sauce. Free cottage bakery reference."
+  jsonLd={[webAppLd, breadcrumbLd, faqLd]}
+>
+  <section class="border-b border-[#E5DDD2] bg-white py-9">
+    <div class="mx-auto max-w-5xl px-4 sm:px-6 space-y-3">
+      <nav aria-label="Breadcrumb" class="text-xs text-[#7A6F64]">
+        <a href="/" class="hover:text-[#1F1B16]">Home</a> /
+        <a href="/studio/" class="hover:text-[#1F1B16]">Label Studio</a> /
+        <span class="text-[#1F1B16] font-semibold">FDA RACC Serving Size Lookup</span>
+      </nav>
+      <div class="inline-flex rounded-full bg-[#F2F7F5] px-3 py-1 text-xs font-semibold text-[#2F5D50]">
+        21 CFR 101.12 • 2020 FDA Updated Values • 30 Cottage Food Categories
+      </div>
+      <h1 class="font-editorial text-3xl sm:text-4xl font-bold text-[#1F1B16]">
+        FDA RACC Serving Size Lookup Table for Bakers &amp; Food Makers
+      </h1>
+      <p class="text-sm sm:text-base text-[#5C544B] leading-relaxed max-w-3xl">
+        FDA law forbids guessing your own serving size. Every Nutrition Facts panel must anchor to the official <strong>Reference Amount Customarily Consumed (RACC)</strong> in <code>21 CFR 101.12</code>. Filter your product below to get the exact gram/mL RACC, household measure, and single-unit bakery rule.
+      </p>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-5xl px-4 py-9 sm:px-6 space-y-7">
+    <!-- Interactive Search & Category Filter -->
+    <div class="pl-card p-5 space-y-4">
+      <div class="flex flex-wrap items-center gap-3">
+        <input
+          id="racc-search"
+          type="search"
+          placeholder="Search product (e.g. cookie, sourdough, jam, muffin, hot sauce, honey, fudge...)"
+          class="flex-1 min-w-[220px] rounded-xl border border-[#DCD2C4] bg-white px-4 py-2.5 text-sm text-[#1F1B16] focus:border-[#B84323] focus:outline-none"
+        />
+        <div id="racc-cats" class="flex flex-wrap gap-1.5 text-xs">
+          {['All', 'Bakery', 'Breakfast', 'Spreads', 'Sauces', 'Confections', 'Snacks', 'Dry Goods'].map((c, idx) => (
+            <button
+              type="button"
+              data-cat={c}
+              class:list={[
+                'racc-cat-btn rounded-full border px-3 py-1.5 font-semibold transition',
+                idx === 0 ? 'border-[#B84323] bg-[#FDF1EC] text-[#B84323]' : 'border-[#E5DDD2] bg-[#FBF8F3] text-[#5C544B] hover:border-[#B84323]/50',
+              ]}
+            >
+              {c}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div id="racc-count" class="text-xs text-[#6E6459]">Showing {RACC_ROWS.length} FDA 21 CFR 101.12 food categories</div>
+
+      <div class="overflow-x-auto rounded-xl border border-[#E5DDD2]">
+        <table class="w-full text-left text-xs sm:text-sm border-collapse">
+          <thead>
+            <tr class="border-b border-[#E5DDD2] bg-[#FBF8F3] text-[#1F1B16]">
+              <th class="p-3 font-bold">Food Product</th>
+              <th class="p-3 font-bold">FDA RACC</th>
+              <th class="p-3 font-bold">Household Measure</th>
+              <th class="p-3 font-bold">Labeling Rule &amp; Action</th>
+            </tr>
+          </thead>
+          <tbody id="racc-tbody" class="divide-y divide-[#EFE8DE] text-[#5C544B]">
+            {RACC_ROWS.map((row) => (
+              <tr data-cat={row.category} data-search={`${row.category} ${row.product} ${row.racc} ${row.note}`.toLowerCase()} class="hover:bg-[#FBF8F3]/70">
+                <td class="p-3">
+                  <span class="inline-block rounded bg-[#F5EFE6] px-1.5 py-0.5 text-[10px] font-bold text-[#6E6459] mb-1">{row.category}</span>
+                  <div class="font-semibold text-[#1F1B16]">{row.product}</div>
+                </td>
+                <td class="p-3 font-mono font-bold text-[#B84323] whitespace-nowrap">{row.racc}</td>
+                <td class="p-3 text-[#1F1B16]">{row.household}</td>
+                <td class="p-3 text-xs leading-relaxed">
+                  <div>{row.note}</div>
+                  {row.presetSlug && (
+                    <a href={`/studio/?preset=${row.presetSlug}`} class="mt-1 inline-block font-bold text-[#2F5D50] underline hover:text-[#B84323]">
+                      Load in Studio →
+                    </a>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 3 Key Rules + Official Source -->
+    <div class="pl-card p-6 space-y-4">
+      <h2 class="font-editorial text-xl font-bold text-[#1F1B16]">3 Critical FDA Serving Size Rules for Cottage Bakers (21 CFR 101.9(b))</h2>
+      <ul class="space-y-2.5 text-sm text-[#5C544B] leading-relaxed list-disc pl-5">
+        <li><strong>The 200% Single-Serving Rule:</strong> If a single individually wrapped cookie, brownie, or jar weighs less than <code>200%</code> of the RACC (e.g., a <code>55g</code> individually wrapped cookie where RACC = <code>30g</code>), the entire package MUST be labeled as <code>1 serving</code>.</li>
+        <li><strong>Discrete Units Between 67% and 200% of RACC:</strong> For large bakery items like a <code>95g</code> gourmet cookie (over <code>200%</code> of 30g RACC), if the item is commonly consumed in one sitting or cannot easily be divided, use <code>1 cookie (95g)</code> or <code>1/2 cookie (48g)</code> depending on the unit weight tier in <code>21 CFR 101.9(b)(2)(i)</code>.</li>
+        <li><strong>Official Source Verification:</strong> Always confirm specialized food categories against <a href="https://www.ecfr.gov/current/title-21/chapter-I/subchapter-B/part-101/subpart-A/section-101.12" target="_blank" rel="noopener noreferrer" class="font-semibold text-[#2F5D50] underline">eCFR Title 21 § 101.12</a> before commercial retail distribution.</li>
+      </ul>
+      <div class="pt-2 border-t border-[#EFE8DE] flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap gap-3 text-xs font-semibold">
+          <a href="/tools/net-weight-converter/" class="text-[#2F5D50] underline">Dual Net Weight Converter →</a>
+          <a href="/tools/ingredient-list-sorter/" class="text-[#2F5D50] underline">Ingredient &amp; Allergen Sorter →</a>
+        </div>
+        <a href="/studio/" class="pl-btn-primary rounded-lg px-4 py-2 text-xs font-bold">Generate FDA Label in Studio →</a>
+      </div>
+    </div>
+
+    <!-- Free Blog Embed Widget -->
+    <div class="pl-card p-5 bg-[#FBF8F3] space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="font-editorial text-base font-bold text-[#1F1B16]">Embed This Free FDA Serving Size Table on Your Bakery Blog</h2>
+          <p class="text-xs text-[#6E6459]">Copy &amp; paste this lightweight iframe into WordPress, Squarespace, or Substack — free forever.</p>
+        </div>
+        <button id="btn-copy-embed" type="button" class="rounded-lg border border-[#2F5D50] bg-white px-3 py-1.5 text-xs font-bold text-[#2F5D50] hover:bg-[#2F5D50] hover:text-white transition">
+          Copy Embed Code
+        </button>
+      </div>
+      <pre id="embed-snippet" class="overflow-x-auto rounded-lg border border-[#E5DDD2] bg-white p-3 text-[11px] font-mono text-[#463F38]">{embedCode}</pre>
+    </div>
+  </section>
+</BaseLayout>
+
+<script is:inline>
+  (function () {
+    var searchEl = document.getElementById('racc-search');
+    var catBtns = Array.from(document.querySelectorAll('.racc-cat-btn'));
+    var rows = Array.from(document.querySelectorAll('#racc-tbody tr'));
+    var countEl = document.getElementById('racc-count');
+    var activeCat = 'All';
+
+    function filter() {
+      var q = (searchEl && searchEl.value || '').trim().toLowerCase();
+      var shown = 0;
+      rows.forEach(function (tr) {
+        var cat = tr.getAttribute('data-cat') || '';
+        var hay = tr.getAttribute('data-search') || '';
+        var ok = (activeCat === 'All' || cat === activeCat) && (!q || hay.indexOf(q) !== -1);
+        tr.style.display = ok ? '' : 'none';
+        if (ok) shown++;
+      });
+      if (countEl) countEl.textContent = 'Showing ' + shown + ' of ' + rows.length + ' FDA 21 CFR 101.12 food categories';
+    }
+
+    if (searchEl) searchEl.addEventListener('input', filter);
+    catBtns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        activeCat = btn.getAttribute('data-cat') || 'All';
+        catBtns.forEach(function (b) {
+          var on = b === btn;
+          b.className = 'racc-cat-btn rounded-full border px-3 py-1.5 font-semibold transition ' + (on ? 'border-[#B84323] bg-[#FDF1EC] text-[#B84323]' : 'border-[#E5DDD2] bg-[#FBF8F3] text-[#5C544B] hover:border-[#B84323]/50');
+        });
+        filter();
+      });
+    });
+
+    var copyBtn = document.getElementById('btn-copy-embed');
+    var preEl = document.getElementById('embed-snippet');
+    if (copyBtn && preEl) {
+      copyBtn.addEventListener('click', function () {
+        navigator.clipboard && navigator.clipboard.writeText(preEl.textContent || '');
+        copyBtn.textContent = 'Copied ✓';
+        setTimeout(function () { copyBtn.textContent = 'Copy Embed Code'; }, 1600);
+      });
+    }
+  })();
+</script>

@@ -1,0 +1,261 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../config/site';
+
+const webAppLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'FDA Ingredient List Sorter & Big-9 Allergen Scanner',
+  url: `${SITE.url}/tools/ingredient-list-sorter/`,
+  applicationCategory: 'BusinessApplication',
+  operatingSystem: 'Any (Web Browser)',
+  offers: { '@type': 'Offer', price: '0.00', priceCurrency: 'USD' },
+};
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'Ingredient Sorter & Allergen Scanner', item: `${SITE.url}/tools/ingredient-list-sorter/` },
+  ],
+};
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: [
+    {
+      '@type': 'Question',
+      name: 'How must ingredients be ordered on an FDA food label?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Under 21 CFR 101.4, ingredients must be listed in descending order of predominance by weight (heaviest first, lightest last). Ingredients present at 2% or less of total batch weight may be grouped at the end under "Contains 2% or less of:".',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'What are the 9 FDA major food allergens in 2026?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Milk, Eggs, Fish, Crustacean Shellfish, Tree Nuts (with specific species such as Almonds, Walnuts, or Pecans), Peanuts, Wheat, Soybeans, and Sesame (mandatory since January 1, 2023 under the FASTER Act).',
+      },
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title="FDA Ingredient Sorter & 9-Allergen Scanner | PantryLabel"
+  description="Paste your recipe to auto-sort ingredients in FDA 21 CFR 101.4 descending weight order, group <2% spices, and scan all 9 major allergens including Sesame."
+  jsonLd={[webAppLd, breadcrumbLd, faqLd]}
+>
+  <section class="border-b border-[#E5DDD2] bg-white py-10">
+    <div class="mx-auto max-w-4xl px-4 sm:px-6 space-y-3">
+      <nav aria-label="Breadcrumb" class="text-xs text-[#7A6F64]">
+        <a href="/" class="hover:text-[#1F1B16]">Home</a> / <span class="text-[#1F1B16] font-semibold">Ingredient Sorter &amp; Allergen Scanner</span>
+      </nav>
+      <div class="inline-flex rounded-full bg-[#F2F7F5] border border-[#2F5D50]/25 px-3 py-1 text-xs font-semibold text-[#2F5D50]">
+        21 CFR 101.4 Descending Weight + FASTER Act 9 Allergens
+      </div>
+      <h1 class="font-editorial text-3xl sm:text-4xl font-bold text-[#1F1B16]">
+        FDA Ingredient List Sorter &amp; Top-9 Allergen Scanner
+      </h1>
+      <p class="text-sm sm:text-base text-[#5C544B] leading-relaxed">
+        Paste your recipe with weights (grams, ounces, or pounds) to sort ingredients heaviest-to-lightest, automatically apply the optional 2% rule, and catch all 9 federal major allergens including Sesame and specific Tree Nut species.
+      </p>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-4xl px-4 py-10 sm:px-6 space-y-8">
+    <div class="pl-card p-6 space-y-4">
+      <div>
+        <label for="ing-raw" class="block text-xs font-bold uppercase tracking-wider text-[#5C544B] mb-1.5">
+          Paste Ingredients With Weights (1 per line)
+        </label>
+        <textarea
+          id="ing-raw"
+          name="ingredientsRaw"
+          rows="7"
+          class="w-full rounded-xl border border-[#DCD2C4] bg-[#FBF8F3] p-3.5 font-mono text-xs sm:text-sm focus:border-[#B84323] focus:bg-white focus:outline-none"
+        >180g Roasted Almonds
+540g Rolled Oats
+120g Sesame Tahini
+190g Pure Maple Syrup
+55g Extra Virgin Olive Oil
+6g Ground Cinnamon
+5g Sea Salt</textarea>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3 text-xs">
+        <label class="inline-flex items-center gap-2 cursor-pointer font-medium text-[#1F1B16]">
+          <input id="ing-under2" name="groupUnder2Pct" type="checkbox" checked class="rounded accent-[#B84323]" />
+          <span>Group items under 2% weight under <code>Contains 2% or less of:</code></span>
+        </label>
+        <button id="btn-sort-copy" type="button" class="pl-btn-primary rounded-lg px-4 py-2 font-bold">Copy Ingredient &amp; Allergen Block</button>
+      </div>
+
+      <div class="rounded-xl border-2 border-[#1F1B16] bg-white p-5 space-y-2.5 text-sm">
+        <div><strong class="uppercase text-xs tracking-wider">Ingredients:</strong> <span id="sort-out-ing" class="text-[#1F1B16]"></span></div>
+        <div id="sort-out-all" class="font-bold text-[#963419]"></div>
+        <div id="sort-out-pcts" class="pt-2 border-t border-[#EFE8DE] text-[11px] font-mono text-[#6E6459]"></div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-1 text-xs font-semibold">
+        <a href="/studio/?mode=sticker" class="text-[#B84323] underline">Turn this into a 300 DPI Avery or Thermal Sticker →</a>
+        <a href="/tools/net-weight-converter/" class="text-[#2F5D50] underline">Format Dual Net Weight (oz &amp; g) →</a>
+      </div>
+    </div>
+
+    <div class="pl-card overflow-hidden">
+      <div class="border-b border-[#EFE8DE] bg-[#FBF8F3] px-5 py-3">
+        <h2 class="font-editorial text-lg font-bold text-[#1F1B16]">FDA 9 Major Allergens Checklist (FALCPA + FASTER Act 2023)</h2>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs sm:text-sm border-collapse">
+          <thead>
+            <tr class="border-b border-[#E5DDD2] bg-white text-[#1F1B16]">
+              <th class="p-3 font-bold">Allergen</th>
+              <th class="p-3 font-bold">Common Hidden Bakery / Food Sources</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[#EFE8DE] text-[#5C544B]">
+            <tr><td class="p-3 font-bold text-[#1F1B16]">Milk</td><td class="p-3">Butter, cream cheese, whey, buttermilk, milk chocolate, ghee, casein</td></tr>
+            <tr><td class="p-3 font-bold text-[#1F1B16]">Eggs</td><td class="p-3">Whole eggs, egg wash glazes, meringue powder, mayonnaise, royal icing</td></tr>
+            <tr><td class="p-3 font-bold text-[#1F1B16]">Wheat</td><td class="p-3">All-purpose/bread/pastry flour, graham crumbs, malt, regular soy sauce</td></tr>
+            <tr><td class="p-3 font-bold text-[#1F1B16]">Soy</td><td class="p-3">Soy lecithin in chocolate chips, vegetable shortening, tamari, miso</td></tr>
+            <tr><td class="p-3 font-bold text-[#1F1B16]">Tree Nuts (Name Species!)</td><td class="p-3">Almonds, Walnuts, Pecans, Pistachios, Hazelnuts, Cashews, Macadamia, Coconut</td></tr>
+            <tr><td class="p-3 font-bold text-[#1F1B16]">Peanuts</td><td class="p-3">Peanut butter, peanut flour, cold-pressed peanut oil</td></tr>
+            <tr><td class="p-3 font-bold text-[#1F1B16]">Sesame (Mandatory 2023+)</td><td class="p-3">Tahini, sesame seeds, everything bagel seasoning, toasted sesame oil</td></tr>
+            <tr><td class="p-3 font-bold text-[#1F1B16]">Fish / Crustacean Shellfish</td><td class="p-3">Worcestershire sauce (anchovies), fish sauce in savory sauces/marinades</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="pl-card p-6 space-y-4">
+      <h2 class="font-editorial text-xl font-bold text-[#1F1B16]">4 FDA Ingredient Ordering Rules That Catch Home Bakers (21 CFR 101.4)</h2>
+      <ul class="space-y-2.5 text-sm text-[#5C544B] leading-relaxed list-disc pl-5">
+        <li><strong>Sort by pre-bake weight, not volume:</strong> 1 cup of all-purpose flour weighs <code>120g</code>, while 1 cup of honey weighs <code>339g</code> and 1 cup of butter weighs <code>227g</code>. Always weigh on a gram scale before determining descending order under <code>21 CFR 101.4(a)(1)</code>.</li>
+        <li><strong>Expand compound sub-ingredients in parentheses:</strong> Store-bought chocolate chips, sprinkles, graham crackers, and baking powder are multi-ingredient foods. Declare them as <code>Semi-Sweet Chocolate Chips (Sugar, Unsweetened Chocolate, Cocoa Butter, Soy Lecithin)</code> — omitting soy lecithin inside chocolate chips is one of the top FDA allergen recall triggers.</li>
+        <li><strong>Use the 2% rule for spices, leaveners &amp; extracts:</strong> Ingredients making up <code>2%</code> or less of total batch weight (such as baking soda, sea salt, cinnamon, and vanilla extract) may appear in any order after the phrase <code>Contains 2% or less of:</code>.</li>
+        <li><strong>Water evaporation during baking:</strong> Under <code>21 CFR 101.4(c)</code>, added water that evaporates completely during oven baking (for example, water sprayed for steam or baked out of low-moisture crackers) does not need to be declared; water that remains part of the finished bread or jam (typically 30–40% of a sourdough boule) must be ranked by its retained finished weight.</li>
+      </ul>
+      <div class="pt-2 flex flex-wrap items-center justify-between gap-3 border-t border-[#EFE8DE]">
+        <p class="text-xs text-[#6E6459]">Need the full 50-state disclaimer, FDA 2020 Nutrition Facts box &amp; 300 DPI Avery/thermal print PDF?</p>
+        <a href="/studio/" class="pl-btn-primary rounded-lg px-4 py-2 text-xs font-bold">Open Full PantryLabel Studio →</a>
+      </div>
+    </div>
+
+    <div class="pl-card overflow-hidden">
+      <div class="border-b border-[#EFE8DE] bg-[#FBF8F3] px-5 py-3">
+        <h2 class="font-editorial text-lg font-bold text-[#1F1B16]">21 CFR 101.4 Label Type Size &amp; Threshold Specs (2026)</h2>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs sm:text-sm border-collapse">
+          <thead>
+            <tr class="border-b border-[#E5DDD2] bg-white text-[#1F1B16]">
+              <th class="p-3 font-bold">Label Element</th>
+              <th class="p-3 font-bold">FDA Rule / Threshold</th>
+              <th class="p-3 font-bold">Minimum Size / Format</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[#EFE8DE] text-[#5C544B]">
+            <tr><td class="p-3 font-bold text-[#1F1B16]">Ingredient Statement</td><td class="p-3">21 CFR 101.4 (Descending Weight)</td><td class="p-3">Min 1/16 in (4.5 pt) lowercase &ldquo;o&rdquo;; 2% threshold</td></tr>
+            <tr><td class="p-3 font-bold text-[#1F1B16]">Contains Allergen Line</td><td class="p-3">FALCPA + FASTER Act (9 Allergens)</td><td class="p-3">Same type size as Ingredients (min 1/16 in), immediately after list</td></tr>
+            <tr><td class="p-3 font-bold text-[#1F1B16]">Tree Nut Species</td><td class="p-3">21 U.S.C. 321(qq)</td><td class="p-3">Specific species required (Almonds, Walnuts, Pecans, Coconut)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="pl-card p-6 space-y-4">
+      <h2 class="font-editorial text-lg font-bold text-[#1F1B16]">Frequently Asked Questions</h2>
+      <div class="grid sm:grid-cols-2 gap-4 text-xs sm:text-sm text-[#5C544B]">
+        {faqLd.mainEntity.map((q) => (
+          <div class="rounded-xl border border-[#EFE8DE] bg-[#FBF8F3] p-4 space-y-1.5">
+            <h3 class="font-bold text-[#1F1B16]">{q.name}</h3>
+            <p>{q.acceptedAnswer.text}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script is:inline>
+  (function () {
+    var rawEl = document.getElementById('ing-raw');
+    var u2El = document.getElementById('ing-under2');
+    var outIng = document.getElementById('sort-out-ing');
+    var outAll = document.getElementById('sort-out-all');
+    var outPcts = document.getElementById('sort-out-pcts');
+    var copyBtn = document.getElementById('btn-sort-copy');
+
+    var RULES = [
+      ['Milk', /\b(milk|butter|cream|whey|cheese|buttermilk|mascarpone|yogurt|ghee|casein)\b/i],
+      ['Eggs', /\b(eggs?|egg yolk|egg white|meringue|mayonnaise)\b/i],
+      ['Wheat', /\b(wheat|flour|semolina|spelt|farro|graham|breadcrumbs|panko|couscous)\b/i],
+      ['Soy', /\b(soy|soya|tofu|tamari|miso|edamame|lecithin)\b/i],
+      ['Peanuts', /\b(peanuts?)\b/i],
+      ['Sesame', /\b(sesame|tahini|halva|everything bagel)\b/i],
+      ['Fish', /\b(anchov|fish sauce|worcestershire|salmon|tuna|cod)\b/i],
+      ['Crustacean Shellfish', /\b(shrimp|crab|lobster|prawn|crawfish)\b/i],
+    ];
+    var NUT_SPECIES = [
+      ['Almonds', /\balmonds?\b/i],
+      ['Walnuts', /\bwalnuts?\b/i],
+      ['Pecans', /\bpecans?\b/i],
+      ['Pistachios', /\bpistachios?\b/i],
+      ['Cashews', /\bcashews?\b/i],
+      ['Hazelnuts', /\b(hazelnuts?|filberts?)\b/i],
+      ['Macadamia Nuts', /\bmacadamia\b/i],
+      ['Coconut', /\bcoconut\b/i],
+    ];
+
+    function run() {
+      var lines = (rawEl.value || '').split(/\n+/).map(function (l) { return l.trim(); }).filter(Boolean);
+      var parsed = [];
+      for (var i = 0; i < lines.length; i++) {
+        var m = lines[i].match(/^(\d+(?:\.\d+)?)\s*(g|grams?|oz|ounces?|lb|lbs|pounds?|kg)?\s+(.+)$/i);
+        if (!m) continue;
+        var q = Number(m[1]);
+        var u = (m[2] || 'g').toLowerCase();
+        var grams = u.startsWith('oz') ? q * 28.3495 : u.startsWith('lb') || u.startsWith('pound') ? q * 453.592 : u === 'kg' ? q * 1000 : q;
+        parsed.push({ name: m[3].trim(), grams: grams });
+      }
+      parsed.sort(function (a, b) { return b.grams - a.grams; });
+      var total = parsed.reduce(function (acc, x) { return acc + x.grams; }, 0);
+      var major = parsed.filter(function (x) { return total > 0 && x.grams / total >= 0.02; });
+      var minor = parsed.filter(function (x) { return total > 0 && x.grams / total < 0.02; });
+
+      var statement = parsed.map(function (x) { return x.name; }).join(', ');
+      if (u2El.checked && minor.length >= 2 && major.length > 0) {
+        statement = major.map(function (x) { return x.name; }).join(', ') + ', Contains 2% or less of: ' + minor.map(function (x) { return x.name; }).join(', ');
+      }
+      outIng.textContent = statement || 'Enter weighted lines above (e.g. 240g Unbleached Wheat Flour).';
+
+      var found = [];
+      var nuts = [];
+      var joined = parsed.map(function (x) { return x.name; }).join(' ');
+      RULES.forEach(function (r) { if (r[1].test(joined)) found.push(r[0]); });
+      NUT_SPECIES.forEach(function (n) { if (n[1].test(joined)) nuts.push(n[0]); });
+      if (nuts.length) found.push('Tree Nuts (' + nuts.join(', ') + ')');
+      outAll.textContent = found.length ? 'CONTAINS: ' + found.join(', ') + '.' : 'No FDA Top-9 major allergens detected from ingredient names.';
+
+      outPcts.textContent = total > 0
+        ? 'Total raw weight: ' + Math.round(total) + 'g · Breakdown: ' + parsed.map(function (x) { return x.name + ' (' + ((x.grams / total) * 100).toFixed(1) + '%)'; }).join(' · ')
+        : '';
+    }
+
+    rawEl.addEventListener('input', run);
+    u2El.addEventListener('change', run);
+    copyBtn.addEventListener('click', function () {
+      var txt = 'INGREDIENTS: ' + outIng.textContent + '\n' + outAll.textContent;
+      navigator.clipboard && navigator.clipboard.writeText(txt);
+      copyBtn.textContent = 'Copied ✓';
+      setTimeout(function () { copyBtn.textContent = 'Copy Ingredient & Allergen Block'; }, 1600);
+    });
+    run();
+  })();
+</script>

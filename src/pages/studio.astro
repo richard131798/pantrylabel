@@ -1,0 +1,1806 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import MicroFeedbackBar from '../components/MicroFeedbackBar.astro';
+import { SITE } from '../config/site';
+import { COTTAGE_FOOD_STATES } from '../data/cottage-food-states';
+import { RECIPE_PRESETS } from '../data/recipe-presets';
+
+const studioJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'PantryLabel Studio — FDA Nutrition Facts & Cottage Food Label Generator',
+  url: `${SITE.url}/studio/`,
+  applicationCategory: 'BusinessApplication',
+  operatingSystem: 'Any (Web Browser)',
+  offers: {
+    '@type': 'Offer',
+    price: SITE.priceUsd.toFixed(2),
+    priceCurrency: 'USD',
+    availability: 'https://schema.org/InStock',
+    url: `${SITE.url}/studio/`,
+  },
+};
+
+const studioFaqJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: [
+    {
+      '@type': 'Question',
+      name: 'Can I generate an FDA 2020 Nutrition Facts label and cottage food disclaimer on one sticker?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Yes. Switch to Mode 2 (Cottage Sticker) and toggle "Include FDA Nutrition Facts (Combo Label)" to combine the FDA 2020 Nutrition Facts box, descending ingredient list, 9 major allergens, state home-kitchen wording, and dual net weight on a single 3⅓×4" Avery 5164 or 4×6" thermal label.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Does PantryLabel upload my recipes or ingredient formulas to the cloud?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Never. All USDA FoodData Central calculations, 21 CFR 101.9 rounding rules, allergen detection, multi-recipe saves, and 300 DPI PDF generation run 100% locally in your browser.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Which Avery sheets and thermal label printers are supported?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'PantryLabel exports multi-up US Letter PDFs for Avery 5163 (2×4", 10-up), Avery 5164 (3⅓×4", 6-up), Avery 22822 (2×3", 8-up), and Avery 22807 (2" Round jar lid, 12-up) with optional test-print alignment borders, plus single-label 300 DPI PDFs for Munbyn, Rollo, and Brother 2×3", 2×4", 3×4", and 4×6" direct thermal printers.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'How does the $19.90 lifetime Pro unlock compare to ReciPal or Food Label Maker?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'ReciPal charges $59/month ($708/year) or $29 per single recipe with a 60-day edit lockout. PantryLabel is a single $19.90 one-time payment for unlimited recipes, unlimited clean 300 DPI exports, and zero recurring subscription.',
+      },
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title="FDA Nutrition Facts & Cottage Food Label Studio | PantryLabel"
+  description="Create FDA 2020 Nutrition Facts panels, 50-state cottage food stickers, and batch margins locally in your browser. Export 300 DPI Avery & thermal PDFs."
+  jsonLd={[studioJsonLd, studioFaqJsonLd]}
+>
+  <section class="border-b border-[#E5DDD2] bg-white">
+    <div class="mx-auto max-w-7xl px-4 py-4 sm:px-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#2F5D50]">
+            <span class="inline-block h-2 w-2 rounded-full bg-[#2F5D50]"></span>
+            100% Browser-Local • Zero Recipe Upload • USDA FDC Reference
+          </div>
+          <h1 class="mt-1 font-editorial text-2xl font-bold text-[#1F1B16] sm:text-3xl">
+            FDA &amp; Cottage Food Label Studio
+          </h1>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-undo" type="button" disabled class="rounded-lg border border-[#E5DDD2] bg-[#FBF8F3] px-3 py-1.5 text-xs font-semibold text-[#5C544B] hover:bg-[#F3ECE2] disabled:opacity-40">
+            ↶ Undo
+          </button>
+          <button id="btn-redo" type="button" disabled class="rounded-lg border border-[#E5DDD2] bg-[#FBF8F3] px-3 py-1.5 text-xs font-semibold text-[#5C544B] hover:bg-[#F3ECE2] disabled:opacity-40">
+            ↷ Redo
+          </button>
+          <button id="btn-export-json" type="button" class="rounded-lg border border-[#E5DDD2] bg-white px-3 py-1.5 text-xs font-semibold text-[#5C544B] hover:bg-[#FBF8F3]">
+            Save JSON
+          </button>
+          <label class="cursor-pointer rounded-lg border border-[#E5DDD2] bg-white px-3 py-1.5 text-xs font-semibold text-[#5C544B] hover:bg-[#FBF8F3]">
+            Load JSON
+            <input id="input-import-json" type="file" accept="application/json" class="hidden" />
+          </label>
+          <button id="btn-header-test-pdf" type="button" class="cursor-pointer rounded-lg border border-[#2F5D50]/45 bg-[#F2F7F5] px-3 py-1.5 text-xs font-bold text-[#1F3A32] hover:bg-[#E4EFEA] whitespace-nowrap">
+            ↓ Free Test PDF
+          </button>
+          <button id="btn-pro-status" type="button" class="cursor-pointer pl-btn-primary rounded-lg px-3 py-1.5 text-xs font-bold shadow-2xs whitespace-nowrap">
+            Unlock Clean 300 DPI ({SITE.priceDisplay}) →
+          </button>
+        </div>
+      </div>
+
+      <!-- Preset Quick-Start Strip -->
+      <div class="mt-3 flex flex-wrap items-center gap-2 pt-3 border-t border-[#F0E9DF]">
+        <span class="text-xs font-semibold text-[#7A6F64]">Quick presets:</span>
+        {RECIPE_PRESETS.map((p, i) => (
+          <button
+            type="button"
+            data-preset={p.id}
+            class:list={[
+              'preset-btn rounded-full border px-3 py-1 text-xs font-medium transition',
+              i === 0
+                ? 'border-[#B84323] bg-[#FDF1EC] text-[#B84323]'
+                : 'border-[#E5DDD2] bg-[#FBF8F3] text-[#5C544B] hover:border-[#B84323]/50 hover:text-[#1F1B16]',
+            ]}
+          >
+            {p.label}
+          </button>
+        ))}
+      </div>
+
+      <!-- My Saved Recipes (Browser-Local Multi-SKU Bar) -->
+      <div class="mt-2.5 flex flex-wrap items-center gap-2 pt-2.5 border-t border-[#F5EFE6] text-xs">
+        <span class="font-semibold text-[#2F5D50]">My Saved SKUs:</span>
+        <div id="my-recipes-list" class="flex flex-wrap items-center gap-1.5"></div>
+        <button id="btn-save-sku" type="button" class="rounded-full border border-[#2F5D50]/35 bg-[#F2F7F5] px-2.5 py-0.5 text-[11px] font-semibold text-[#2F5D50] hover:bg-[#E4EFEA]">
+          + Save Current Recipe
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Post-Checkout (?paid=1) Welcome Banner -->
+  <div id="paid-welcome-banner" class="hidden border-b border-[#2F5D50]/30 bg-[#F2F7F5]">
+    <div class="mx-auto max-w-7xl px-4 py-3 sm:px-6 flex flex-wrap items-center justify-between gap-3 text-xs text-[#23473D]">
+      <div>
+        <strong class="text-sm text-[#1F1B16]">🎉 Thank you for upgrading to PantryLabel Pro!</strong>
+        <span class="ml-1">Your unlock code was just emailed to you — enter your purchase email or <code>PL-</code> code to activate clean 300 DPI exports immediately:</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <input id="paid-quick-input" type="text" placeholder="Purchase email or PL-XXXXXXXX" class="rounded-lg border border-[#2F5D50]/40 bg-white px-3 py-1.5 text-xs text-[#1F1B16]" />
+        <button id="btn-paid-quick-activate" type="button" class="pl-btn-sage rounded-lg px-3.5 py-1.5 text-xs font-bold">Activate Now</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Banner -->
+  <div id="studio-toast" class="hidden fixed top-16 right-4 z-50 max-w-sm rounded-xl border border-[#2F5D50]/30 bg-[#2F5D50] px-4 py-3 text-xs font-medium text-white shadow-lg"></div>
+
+  <!-- Main Workspace -->
+  <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 pb-28 lg:pb-12">
+    <div class="grid gap-6 lg:grid-cols-12 items-start">
+      <!-- LEFT COLUMN: Editor Controls -->
+      <div id="pane-edit" class="min-w-0 lg:col-span-7 space-y-5">
+        <!-- Mode Switcher Tabs -->
+        <div class="pl-card p-1.5 grid grid-cols-3 gap-1.5 bg-[#F5EFE6]">
+          <button type="button" data-mode="nutrition" class="mode-tab rounded-lg px-3 py-2 text-xs sm:text-sm font-semibold bg-white text-[#1F1B16] shadow-2xs">
+            1. FDA Nutrition Panel
+          </button>
+          <button type="button" data-mode="sticker" class="mode-tab rounded-lg px-3 py-2 text-xs sm:text-sm font-semibold text-[#5C544B] hover:text-[#1F1B16]">
+            2. Cottage Sticker
+          </button>
+          <button type="button" data-mode="cost" class="mode-tab rounded-lg px-3 py-2 text-xs sm:text-sm font-semibold text-[#5C544B] hover:text-[#1F1B16]">
+            3. Cost &amp; Margin
+          </button>
+        </div>
+
+        <!-- Product & State Identity Card -->
+        <div class="pl-card p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="font-editorial text-lg font-bold text-[#1F1B16]">Product, Servings &amp; State Rules</h2>
+            <span id="batch-weight-pill" class="rounded-full bg-[#F5EFE6] px-2.5 py-1 text-[11px] font-semibold text-[#5C544B] tabular-nums">
+              Batch: 0g
+            </span>
+          </div>
+
+          <div class="grid gap-3.5 sm:grid-cols-2">
+            <div class="sm:col-span-2">
+              <label for="f-product" class="block text-xs font-semibold text-[#5C544B] mb-1">Product Name (Statement of Identity)</label>
+              <input id="f-product" type="text" class="w-full rounded-lg border border-[#DCD2C4] bg-white px-3 py-2 text-sm text-[#1F1B16] focus:border-[#B84323] focus:outline-none" />
+            </div>
+            <div>
+              <label for="f-brand" class="block text-xs font-semibold text-[#5C544B] mb-1">Kitchen / Business Name</label>
+              <input id="f-brand" type="text" class="w-full rounded-lg border border-[#DCD2C4] bg-white px-3 py-2 text-sm text-[#1F1B16] focus:border-[#B84323] focus:outline-none" />
+            </div>
+            <div>
+              <label for="f-state" class="block text-xs font-semibold text-[#5C544B] mb-1">State Cottage Food Law (50 States + DC)</label>
+              <select id="f-state" class="w-full rounded-lg border border-[#DCD2C4] bg-white px-3 py-2 text-sm text-[#1F1B16] focus:border-[#B84323] focus:outline-none">
+                {COTTAGE_FOOD_STATES.map((st) => (
+                  <option value={st.slug}>{st.name} ({st.abbr})</option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label for="f-address" class="block text-xs font-semibold text-[#5C544B] mb-1">Producer Street Address, City, ST</label>
+              <input id="f-address" type="text" class="w-full rounded-lg border border-[#DCD2C4] bg-white px-3 py-2 text-sm text-[#1F1B16] focus:border-[#B84323] focus:outline-none" />
+            </div>
+            <div>
+              <label for="f-permit" class="block text-xs font-semibold text-[#5C544B] mb-1">Permit / CFO Reg # (Optional)</label>
+              <input id="f-permit" type="text" placeholder="e.g. CFO-2026-418" class="w-full rounded-lg border border-[#DCD2C4] bg-white px-3 py-2 text-sm text-[#1F1B16] focus:border-[#B84323] focus:outline-none" />
+            </div>
+          </div>
+
+          <div class="grid gap-3 sm:grid-cols-4 pt-2 border-t border-[#F0E9DF]">
+            <div>
+              <label for="f-packages" class="block text-xs font-semibold text-[#5C544B] mb-1">Packages / Batch</label>
+              <input id="f-packages" type="number" min="1" step="1" class="w-full rounded-lg border border-[#DCD2C4] bg-white px-3 py-1.5 text-sm tabular-nums" />
+            </div>
+            <div>
+              <label for="f-servings" class="block text-xs font-semibold text-[#5C544B] mb-1">Servings / Pkg</label>
+              <input id="f-servings" type="number" min="0.5" step="0.5" class="w-full rounded-lg border border-[#DCD2C4] bg-white px-3 py-1.5 text-sm tabular-nums" />
+            </div>
+            <div>
+              <label for="f-serving-label" class="block text-xs font-semibold text-[#5C544B] mb-1">Serving Label</label>
+              <input id="f-serving-label" type="text" placeholder="1 cookie" class="w-full rounded-lg border border-[#DCD2C4] bg-white px-3 py-1.5 text-sm" />
+            </div>
+            <div>
+              <label for="f-moisture" class="block text-xs font-semibold text-[#5C544B] mb-1">
+                Bake Loss: <span id="moisture-val" class="text-[#B84323]">12%</span>
+              </label>
+              <input id="f-moisture" type="range" min="0" max="45" step="1" class="w-full accent-[#B84323] mt-2" />
+            </div>
+          </div>
+
+          <!-- State rule strip -->
+          <div id="state-rule-strip" class="rounded-lg border border-[#2F5D50]/25 bg-[#F2F7F5] p-3 text-xs text-[#23473D]">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <strong id="state-rule-title">Texas Cottage Food Law</strong>
+              <a id="state-rule-link" href="/states/texas/" class="underline font-semibold hover:text-[#1F1B16]">Full state rules →</a>
+            </div>
+            <p id="state-rule-disclaimer" class="mt-1 font-mono text-[11px] text-[#1F1B16]"></p>
+          </div>
+        </div>
+
+        <!-- Ingredients Builder Card -->
+        <div class="pl-card p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="font-editorial text-lg font-bold text-[#1F1B16]">Recipe Ingredients (USDA FoodData Central)</h2>
+              <p class="text-xs text-[#6E6459]">Auto-sorted in FDA descending order by gram weight with 9 major allergens flagged.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="flex items-center rounded-lg border border-[#E5DDD2] bg-[#FBF8F3] p-0.5 text-[11px] font-semibold">
+                <span class="px-2 text-[#7A6F64]">Scale:</span>
+                <button type="button" data-scale="0.5" class="scale-btn rounded px-2 py-1 hover:bg-white">½×</button>
+                <button type="button" data-scale="2" class="scale-btn rounded px-2 py-1 hover:bg-white">2×</button>
+                <button type="button" data-scale="4" class="scale-btn rounded px-2 py-1 hover:bg-white">4×</button>
+              </div>
+              <button id="btn-toggle-paste" type="button" class="rounded-lg border border-[#B84323]/30 bg-[#FDF1EC] px-2.5 py-1.5 text-xs font-semibold text-[#B84323] hover:bg-[#FADFD4]">
+                Paste Recipe Text
+              </button>
+              <button id="btn-open-custom" type="button" class="rounded-lg border border-[#2F5D50]/35 bg-[#F2F7F5] px-2.5 py-1.5 text-xs font-semibold text-[#2F5D50] hover:bg-[#E4EFEA]">
+                + Custom Ingredient
+              </button>
+            </div>
+          </div>
+
+          <!-- Collapsible Batch Recipe Text Importer -->
+          <div id="paste-recipe-box" class="hidden rounded-xl border border-[#B84323]/25 bg-[#FDF1EC]/50 p-3.5 space-y-2 text-xs">
+            <div class="flex items-center justify-between">
+              <strong class="text-[#1F1B16]">Paste your recipe lines (1 ingredient per line)</strong>
+              <button id="btn-close-paste" type="button" class="text-[#7A6F64] hover:text-[#1F1B16]">✕</button>
+            </div>
+            <textarea id="input-paste-recipe" rows="4" placeholder={"360g all-purpose flour\n227g unsalted butter\n200g brown sugar\n2 eggs\n1 tsp sea salt"} class="w-full rounded-lg border border-[#DCD2C4] bg-white px-3 py-2 font-mono text-xs focus:border-[#B84323] focus:outline-none"></textarea>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-[11px] text-[#6E6459]">Supports g, oz, lb, cup, tbsp, tsp, fractions (1/2 cup) &amp; whole eggs.</span>
+              <div class="flex items-center gap-2">
+                <button id="btn-paste-append" type="button" class="rounded-lg border border-[#DCD2C4] bg-white px-3 py-1.5 font-semibold text-[#1F1B16] hover:bg-[#FBF8F3]">Append to List</button>
+                <button id="btn-paste-replace" type="button" class="pl-btn-primary rounded-lg px-3 py-1.5 font-bold">Replace Recipe</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Search & Add Ingredient -->
+          <div class="relative">
+            <input
+              id="ing-search"
+              type="search"
+              autocomplete="off"
+              placeholder="Search 150+ USDA baking & pantry ingredients (e.g. butter, matcha, almond flour, tahini, honey)..."
+              class="w-full rounded-lg border border-[#DCD2C4] bg-[#FBF8F3] px-3.5 py-2.5 text-sm text-[#1F1B16] placeholder:text-[#8E8275] focus:border-[#B84323] focus:bg-white focus:outline-none"
+            />
+            <div id="ing-results" class="hidden absolute left-0 right-0 top-full z-30 mt-1 max-h-64 overflow-y-auto rounded-xl border border-[#DCD2C4] bg-white shadow-xl divide-y divide-[#F0E9DF]"></div>
+          </div>
+
+          <!-- Current Recipe List -->
+          <div id="recipe-items-list" class="space-y-2"></div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#F0E9DF] text-xs">
+            <label class="inline-flex items-center gap-2 cursor-pointer text-[#5C544B]">
+              <input id="f-under2" type="checkbox" class="rounded accent-[#B84323]" />
+              <span>Group ingredients under 2% weight (<code>Contains 2% or less of:</code>)</span>
+            </label>
+            <button id="btn-clear-items" type="button" class="text-[#8E8275] hover:text-[#B84323] underline">Clear recipe</button>
+          </div>
+        </div>
+
+        <!-- Cost & Margin Controls (Always editable; highlighted when Mode 3 active) -->
+        <div id="card-cost-controls" class="pl-card p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="font-editorial text-lg font-bold text-[#1F1B16]">Batch Cost, Farmers Market &amp; Wholesale Margins</h2>
+              <p class="text-xs text-[#6E6459]">Edit per-kg ingredient costs above or set packaging, sticker, and kitchen labor below.</p>
+            </div>
+            <span class="rounded-full bg-[#FDF1EC] px-2.5 py-1 text-[11px] font-bold text-[#B84323]">Included Free</span>
+          </div>
+
+          <div class="grid gap-3 sm:grid-cols-5">
+            <div>
+              <label for="f-pkg-cost" class="block text-xs font-semibold text-[#5C544B] mb-1">Jar / Bag ($)</label>
+              <input id="f-pkg-cost" type="number" min="0" step="0.05" class="w-full rounded-lg border border-[#DCD2C4] px-2.5 py-1.5 text-sm tabular-nums" />
+            </div>
+            <div>
+              <label for="f-lbl-cost" class="block text-xs font-semibold text-[#5C544B] mb-1">Label ($)</label>
+              <input id="f-lbl-cost" type="number" min="0" step="0.01" class="w-full rounded-lg border border-[#DCD2C4] px-2.5 py-1.5 text-sm tabular-nums" />
+            </div>
+            <div>
+              <label for="f-labor-min" class="block text-xs font-semibold text-[#5C544B] mb-1">Labor (min)</label>
+              <input id="f-labor-min" type="number" min="0" step="5" class="w-full rounded-lg border border-[#DCD2C4] px-2.5 py-1.5 text-sm tabular-nums" />
+            </div>
+            <div>
+              <label for="f-labor-rate" class="block text-xs font-semibold text-[#5C544B] mb-1">Rate ($/hr)</label>
+              <input id="f-labor-rate" type="number" min="0" step="1" class="w-full rounded-lg border border-[#DCD2C4] px-2.5 py-1.5 text-sm tabular-nums" />
+            </div>
+            <div>
+              <label for="f-retail-price" class="block text-xs font-semibold text-[#5C544B] mb-1">Retail ($/pkg)</label>
+              <input id="f-retail-price" type="number" min="0.5" step="0.5" class="w-full rounded-lg border border-[#B84323]/50 bg-[#FDF1EC]/40 px-2.5 py-1.5 text-sm font-bold tabular-nums" />
+            </div>
+          </div>
+
+          <div id="cost-summary-grid" class="grid gap-3 sm:grid-cols-4 pt-2"></div>
+        </div>
+
+        <!-- Live Domain-Insider Compliance Checker -->
+        <div class="pl-card p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="font-editorial text-base font-bold text-[#1F1B16]">Live FDA &amp; Cottage Food Mistake-Proof Check</h2>
+            <span id="compliance-badge" class="rounded-full px-2.5 py-0.5 text-[11px] font-bold"></span>
+          </div>
+          <div id="compliance-list" class="space-y-2 text-xs"></div>
+        </div>
+      </div>
+
+      <!-- RIGHT COLUMN: Sticky Live Print Preview & Export -->
+      <div id="pane-preview" class="hidden min-w-0 lg:block lg:col-span-5 lg:sticky lg:top-20 space-y-4">
+        <div class="pl-card overflow-hidden min-w-0">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#EFE8DE] bg-[#FBF8F3] px-4 py-3">
+            <span id="preview-title" class="text-xs font-bold uppercase tracking-wider text-[#5C544B]">Live FDA 2020 Vector Preview</span>
+            <div id="format-controls-nutrition" class="flex items-center gap-1 text-[11px] shrink-0">
+              <button type="button" data-nfmt="vertical" class="nfmt-btn rounded px-2 py-1 font-semibold bg-[#1F1B16] text-white">Vertical</button>
+              <button type="button" data-nfmt="tabular" class="nfmt-btn rounded px-2 py-1 font-semibold text-[#5C544B] hover:bg-white">Tabular</button>
+              <button type="button" data-nfmt="linear" class="nfmt-btn rounded px-2 py-1 font-semibold text-[#5C544B] hover:bg-white">Linear</button>
+            </div>
+            <div id="format-controls-sticker" class="hidden flex flex-wrap items-center gap-1 text-[11px] shrink-0">
+              <button type="button" data-ssize="2x4" class="ssize-btn rounded px-2 py-1 font-semibold bg-[#1F1B16] text-white">2×4"</button>
+              <button type="button" data-ssize="3.33x4" class="ssize-btn rounded px-2 py-1 font-semibold text-[#5C544B] hover:bg-white">3⅓×4"</button>
+              <button type="button" data-ssize="2x3" class="ssize-btn rounded px-2 py-1 font-semibold text-[#5C544B] hover:bg-white">2×3"</button>
+              <button type="button" data-ssize="3x4" class="ssize-btn rounded px-2 py-1 font-semibold text-[#5C544B] hover:bg-white">3×4"</button>
+              <button type="button" data-ssize="4x6" class="ssize-btn rounded px-2 py-1 font-semibold text-[#5C544B] hover:bg-white">4×6"</button>
+            </div>
+          </div>
+
+          <!-- Above-the-Fold Export Action Bar (Always y < 500px on Desktop) -->
+          <div class="border-b border-[#EFE8DE] bg-white px-4 py-2.5 flex flex-wrap items-center gap-2">
+            <button id="btn-top-test-pdf" type="button" class="flex-1 min-w-[128px] cursor-pointer rounded-lg border border-[#2F5D50]/45 bg-[#F2F7F5] px-3 py-2 text-xs font-bold text-[#1F3A32] hover:bg-[#E4EFEA] transition whitespace-nowrap">
+              ↓ Free Test PDF
+            </button>
+            <button id="btn-top-unlock-pro" type="button" class="flex-[1.35] min-w-[180px] cursor-pointer pl-btn-primary rounded-lg px-3.5 py-2 text-xs font-bold shadow-2xs whitespace-nowrap">
+              Unlock Clean 300 DPI ({SITE.priceDisplay}) →
+            </button>
+          </div>
+
+          <!-- Combo Label Toggle & Local Brand Logo Upload (visible in Sticker mode) -->
+          <div id="combo-toggle-bar" class="hidden border-b border-[#EFE8DE] bg-[#FDF1EC]/55 px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+            <label class="inline-flex items-center gap-2 cursor-pointer font-semibold text-[#1F1B16]">
+              <input id="f-combo-nutrition" type="checkbox" class="rounded accent-[#B84323]" />
+              <span>Include FDA Nutrition Facts (Combo · 3⅓×4" / 4×6")</span>
+            </label>
+            <div class="flex items-center gap-1.5">
+              <label class="cursor-pointer rounded-md border border-[#DCD2C4] bg-white px-2.5 py-1 font-semibold text-[#5C544B] hover:border-[#B84323] hover:text-[#1F1B16]">
+                <span id="logo-upload-label">+ Brand Logo</span>
+                <input id="input-brand-logo" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" class="hidden" />
+              </label>
+              <button id="btn-clear-logo" type="button" class="hidden rounded-md border border-[#DCD2C4] bg-white px-1.5 py-1 text-[#963419] hover:bg-[#FDF1EC]" title="Remove logo">✕</button>
+            </div>
+          </div>
+
+          <!-- SVG Live Canvas -->
+          <div class="pl-paper-grid p-3.5 sm:p-4 flex flex-col items-center justify-center min-h-[240px] min-w-0 overflow-hidden">
+            <div id="svg-preview-box" class="w-full max-w-full flex justify-center overflow-hidden bg-white shadow-md rounded border border-[#E5DDD2] p-2"></div>
+            <div id="preview-ing-block" class="mt-3 w-full min-w-0 rounded-lg border border-[#E5DDD2] bg-white p-2.5 text-[11px] leading-relaxed text-[#1F1B16] break-words">
+              <div><strong class="uppercase">Ingredients:</strong> <span id="out-ingredients"></span></div>
+              <div id="out-allergens" class="mt-1.5 font-bold text-[#963419]"></div>
+              <div id="out-netwt" class="mt-1.5 flex flex-wrap items-center justify-between gap-1 text-[#5C544B] border-t border-[#F0E9DF] pt-1.5"></div>
+            </div>
+          </div>
+
+          <!-- Export Actions -->
+          <div class="border-t border-[#EFE8DE] bg-white p-4 space-y-2.5">
+            <div class="grid grid-cols-2 gap-2">
+              <button id="btn-dl-draft" type="button" class="rounded-lg border border-[#DCD2C4] bg-[#FBF8F3] px-3 py-2 text-xs font-semibold text-[#1F1B16] hover:bg-[#F3ECE2] whitespace-nowrap">
+                Free Test PNG
+              </button>
+              <button id="btn-dl-svg" type="button" class="pl-btn-primary rounded-lg px-3 py-2 text-xs font-semibold shadow-2xs whitespace-nowrap">
+                Export SVG ★
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <button id="btn-dl-thermal" type="button" class="pl-btn-sage rounded-lg px-3 py-2 text-xs font-semibold shadow-2xs whitespace-nowrap">
+                300 DPI Thermal PDF ★
+              </button>
+              <div class="flex gap-1.5 min-w-0">
+                <select id="sel-avery" aria-label="Avery template" class="w-28 shrink-0 rounded-lg border border-[#DCD2C4] bg-white px-2 py-2 text-[11px] font-semibold">
+                  <option value="avery-5163">Avery 5163</option>
+                  <option value="avery-5164">Avery 5164</option>
+                  <option value="avery-22822">Avery 22822</option>
+                  <option value="avery-22807">Avery 22807 (2" Rd)</option>
+                </select>
+                <button id="btn-dl-avery" type="button" class="flex-1 min-w-0 rounded-lg border border-[#2F5D50] bg-white px-2.5 py-2 text-xs font-semibold text-[#2F5D50] hover:bg-[#F2F7F5] whitespace-nowrap">
+                  Sheet PDF ★
+                </button>
+              </div>
+            </div>
+
+            <label class="flex items-center gap-2 text-[11px] text-[#6E6459] cursor-pointer select-none">
+              <input id="f-cal-border" type="checkbox" class="rounded accent-[#2F5D50]" />
+              <span>Add faint calibration cut guides on Avery Sheet PDF (great for plain-paper alignment tests)</span>
+            </label>
+
+            <!-- Peak-Satisfaction Post-Draft Upgrade Card (Shown right after downloading Free Test PNG) -->
+            <div id="post-draft-upsell" class="hidden rounded-xl border-2 border-[#2F5D50]/40 bg-[#F2F7F5] p-3.5 text-xs space-y-2">
+              <div class="flex items-start justify-between gap-2">
+                <strong class="text-[#1F1B16]">✓ Test PNG saved! Ready to print clean labels for packaging?</strong>
+                <button type="button" onclick="document.getElementById('post-draft-upsell').classList.add('hidden')" class="text-[#7A6F64] hover:text-[#1F1B16]">✕</button>
+              </div>
+              <p class="text-[#463F38] leading-relaxed">
+                Remove the draft watermark and unlock unlimited 300 DPI Avery sheets, 4×6" thermal PDFs, Combo retail labels, and unlimited saved recipes for <strong>{SITE.priceDisplay} once</strong> (30-day full refund).
+              </p>
+              <button id="btn-post-draft-upgrade" type="button" class="pl-btn-primary rounded-lg px-3.5 py-2 text-xs font-bold shadow-2xs">
+                Remove Watermark &amp; Export Clean PDFs ({SITE.priceDisplay}) →
+              </button>
+            </div>
+
+            <!-- Pro Unlock Callout (Hidden once unlocked) -->
+            <div id="pro-upsell-box" class="rounded-xl border border-[#B84323]/25 bg-[#FDF1EC]/70 p-3.5 text-xs">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="font-bold text-[#1F1B16]">Clean 300 DPI Print Pack — {SITE.priceDisplay} One-Time</div>
+                  <p class="mt-0.5 text-[#5C544B] leading-relaxed">
+                    Unlimited recipes, clean watermark-free SVG + Thermal PDF + Avery 5163/5164/22822 sheets. Compare to ReciPal at $29/recipe or $59/mo.
+                  </p>
+                </div>
+              </div>
+              <div class="mt-2.5 flex flex-wrap items-center gap-2">
+                <button id="btn-buy-pro" type="button" class="pl-btn-primary rounded-lg px-3.5 py-2 text-xs font-bold shadow-2xs">
+                  Unlock Lifetime Pro ({SITE.priceDisplay}) →
+                </button>
+                <button id="btn-have-code" type="button" class="text-[11px] font-semibold text-[#5C544B] underline hover:text-[#1F1B16]">
+                  Have an unlock code?
+                </button>
+              </div>
+            </div>
+
+            <!-- Unlocked Badge (Shown once Pro active) -->
+            <div id="pro-unlocked-box" class="hidden rounded-xl border border-[#2F5D50]/30 bg-[#F2F7F5] p-3 text-xs text-[#23473D] flex items-center justify-between">
+              <div>
+                <strong>✓ PantryLabel Pro Unlocked</strong>
+                <div class="text-[11px] text-[#4C6E63]">Clean watermark-free SVG, 300 DPI Thermal &amp; Avery sheets active on this browser.</div>
+              </div>
+              <span class="rounded bg-[#2F5D50] px-2 py-0.5 text-[10px] font-bold text-white">PRO</span>
+            </div>
+
+            <!-- Dynamic Vertical Affiliates (Hydrated from /api/config only when enabled) -->
+            <div id="studio-affiliates" class="hidden pt-2 border-t border-[#EFE8DE] space-y-2">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-[#7A6F64]">Recommended Printing &amp; Compliance Gear (Affiliate)</div>
+              <div id="studio-affiliates-list" class="grid gap-1.5"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-8">
+      <MicroFeedbackBar />
+    </div>
+
+    <!-- SEO & Baker Reference Block (Compact, Below Workspace) -->
+    <section class="mt-10 grid gap-6 lg:grid-cols-12 border-t border-[#E5DDD2] pt-8 text-xs text-[#463F38]">
+      <div class="lg:col-span-7 pl-card p-5 space-y-3">
+        <h2 class="font-editorial text-lg font-bold text-[#1F1B16]">Supported Print Sizes &amp; FDA 21 CFR 101.9 Specs</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-[#E5DDD2] bg-[#FBF8F3] text-[#1F1B16]">
+                <th class="p-2.5 font-bold">Label Stock / Printer</th>
+                <th class="p-2.5 font-bold">Physical Size</th>
+                <th class="p-2.5 font-bold">Best Use Case</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[#EFE8DE]">
+              <tr><td class="p-2.5 font-semibold">Avery 5163 / 8163 (10-up)</td><td class="p-2.5 font-mono">2" × 4"</td><td class="p-2.5">Cookie bags, bread sleeves, granola pouches, Tabular FDA panels</td></tr>
+              <tr><td class="p-2.5 font-semibold">Avery 5164 / 8164 (6-up)</td><td class="p-2.5 font-mono">3⅓" × 4"</td><td class="p-2.5">Combo labels (FDA Nutrition + Ingredients + State Disclaimer)</td></tr>
+              <tr><td class="p-2.5 font-semibold">Avery 22822 (8-up)</td><td class="p-2.5 font-mono">2" × 3"</td><td class="p-2.5">8 oz jam jars, honey jars, compact cottage food stickers</td></tr>
+              <tr><td class="p-2.5 font-semibold">Avery 22807 (12-up Round)</td><td class="p-2.5 font-mono">2" Circle</td><td class="p-2.5">Mason jar lids, spice tins, bakery box tamper seals</td></tr>
+              <tr><td class="p-2.5 font-semibold">Munbyn / Rollo Thermal</td><td class="p-2.5 font-mono">2×3 · 2×4 · 3×4 · 4×6"</td><td class="p-2.5">Zero-ink 300 DPI direct thermal batch runs for farmers markets</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="flex flex-wrap gap-3 pt-1 text-[11px] font-semibold">
+          <a href="/states/" class="text-[#B84323] hover:underline">50-State Cottage Food Laws →</a>
+          <a href="/exemption-checker/" class="text-[#2F5D50] hover:underline">FDA Exemption Self-Check →</a>
+          <a href="/tools/net-weight-converter/" class="text-[#2F5D50] hover:underline">Dual Net Weight Converter →</a>
+          <a href="/tools/ingredient-list-sorter/" class="text-[#2F5D50] hover:underline">Ingredient &amp; Allergen Sorter →</a>
+          <a href="/compare/" class="text-[#5C544B] hover:underline">Compare vs ReciPal &amp; MenuSano →</a>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5 pl-card p-5 space-y-2.5">
+        <h2 class="font-editorial text-lg font-bold text-[#1F1B16]">Quick Studio FAQ</h2>
+        <details class="rounded-lg border border-[#EAE2D7] bg-[#FBF8F3] p-3" open>
+          <summary class="cursor-pointer font-bold text-[#1F1B16]">How does moisture / bake loss change calories?</summary>
+          <p class="mt-1.5 leading-relaxed text-[#5C544B]">Water evaporates in the oven (typically 10–15% for cookies/bread, 20–30% for simmered jam), concentrating nutrients per gram. PantryLabel adjusts cooked batch weight automatically before dividing into servings.</p>
+        </details>
+        <details class="rounded-lg border border-[#EAE2D7] bg-[#FBF8F3] p-3">
+          <summary class="cursor-pointer font-bold text-[#1F1B16]">Can I print both Nutrition Facts and State Disclaimer on one label?</summary>
+          <p class="mt-1.5 leading-relaxed text-[#5C544B]">Yes — switch to <strong>2. Cottage Sticker</strong> and enable <strong>Include FDA Nutrition Facts (Combo Retail Label)</strong> for a 3⅓×4" Avery 5164 or 4×6" thermal combo layout.</p>
+        </details>
+        <details class="rounded-lg border border-[#EAE2D7] bg-[#FBF8F3] p-3">
+          <summary class="cursor-pointer font-bold text-[#1F1B16]">What if I switch laptops or clear browser storage?</summary>
+          <p class="mt-1.5 leading-relaxed text-[#5C544B]">Your Pro license is tied permanently to your purchase email and <code>PL-</code> code — re-enter either on any device to re-activate in 1 second, and use Save JSON anytime to archive recipes.</p>
+        </details>
+      </div>
+    </section>
+  </div>
+
+  <!-- Mobile Floating [Edit | Preview | Download PDF] Sticky Bar -->
+  <div class="lg:hidden fixed bottom-3 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-1.5rem)] max-w-md flex items-center justify-between gap-1 rounded-full border border-[#1F1B16]/15 bg-[#1F1B16]/95 backdrop-blur px-1.5 py-1.5 shadow-xl">
+    <div class="flex items-center gap-0.5">
+      <button id="mob-tab-edit" type="button" class="cursor-pointer rounded-full bg-[#3A332C] px-3 py-1.5 text-xs font-bold text-white whitespace-nowrap">
+        Edit
+      </button>
+      <button id="mob-tab-preview" type="button" class="cursor-pointer rounded-full px-3 py-1.5 text-xs font-bold text-[#E5DDD2] whitespace-nowrap">
+        Preview
+      </button>
+    </div>
+    <button id="mob-btn-download-pdf" type="button" class="cursor-pointer rounded-full bg-[#B84323] hover:bg-[#963419] px-3.5 py-1.5 text-xs font-bold text-white shadow-xs whitespace-nowrap transition">
+      Download PDF →
+    </button>
+  </div>
+
+  <!-- Custom Ingredient Modal -->
+  <div id="modal-custom" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+    <div class="w-full max-w-lg rounded-2xl bg-white p-5 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-[#EFE8DE] pb-3">
+        <h3 class="font-editorial text-lg font-bold text-[#1F1B16]">Add Custom / Supplier Ingredient</h3>
+        <button id="btn-close-custom" type="button" class="text-sm text-[#7A6F64] hover:text-[#1F1B16]">✕</button>
+      </div>
+      <p class="text-xs text-[#6E6459]">Enter per-100g nutrition from your supplier spec sheet — or enter values from a retail package and click convert below.</p>
+      <div class="rounded-lg border border-[#2F5D50]/25 bg-[#F2F7F5] p-3 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+        <div class="flex items-center gap-2">
+          <span class="font-semibold text-[#23473D]">Reading a store label? Serving size (g):</span>
+          <input id="custom-serving-g" type="number" min="1" step="1" placeholder="e.g. 28" class="w-20 rounded border border-[#DCD2C4] bg-white px-2 py-1 text-xs" />
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button id="btn-convert-per100g" type="button" class="rounded bg-[#2F5D50] px-2.5 py-1 font-semibold text-white hover:bg-[#23473D]">
+            Convert Fields to /100g
+          </button>
+          <button id="btn-clear-custom-fields" type="button" class="rounded border border-[#DCD2C4] bg-white px-2 py-1 font-semibold text-[#5C544B] hover:text-[#1F1B16]">
+            Clear
+          </button>
+        </div>
+      </div>
+      <form id="form-custom-ing" class="space-y-3 text-xs">
+        <div class="grid gap-3 sm:grid-cols-2">
+          <div class="sm:col-span-2">
+            <label class="block font-semibold text-[#5C544B] mb-1">Ingredient Name *</label>
+            <input name="name" required placeholder="e.g. Organic Matcha White Chocolate" class="w-full rounded-lg border border-[#DCD2C4] px-3 py-2 text-sm" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block font-semibold text-[#5C544B] mb-1">Label Statement (with sub-ingredients if any)</label>
+            <input name="labelName" placeholder="e.g. White Chocolate (Cane Sugar, Cocoa Butter, Milk Powder, Matcha)" class="w-full rounded-lg border border-[#DCD2C4] px-3 py-2 text-sm" />
+          </div>
+          <div><label class="block font-semibold mb-1">Calories / 100g</label><input name="kcal" type="number" step="0.1" placeholder="e.g. 350" class="w-full rounded-lg border border-[#DCD2C4] px-2.5 py-1.5" /></div>
+          <div><label class="block font-semibold mb-1">Total Fat (g)</label><input name="fat" type="number" step="0.1" placeholder="e.g. 10" class="w-full rounded-lg border border-[#DCD2C4] px-2.5 py-1.5" /></div>
+          <div><label class="block font-semibold mb-1">Sat Fat (g)</label><input name="satFat" type="number" step="0.1" placeholder="e.g. 4" class="w-full rounded-lg border border-[#DCD2C4] px-2.5 py-1.5" /></div>
+          <div><label class="block font-semibold mb-1">Sodium (mg)</label><input name="sodium" type="number" step="1" placeholder="e.g. 40" class="w-full rounded-lg border border-[#DCD2C4] px-2.5 py-1.5" /></div>
+          <div><label class="block font-semibold mb-1">Total Carb (g)</label><input name="carb" type="number" step="0.1" placeholder="e.g. 55" class="w-full rounded-lg border border-[#DCD2C4] px-2.5 py-1.5" /></div>
+          <div><label class="block font-semibold mb-1">Dietary Fiber (g)</label><input name="fiber" type="number" step="0.1" placeholder="e.g. 2" class="w-full rounded-lg border border-[#DCD2C4] px-2.5 py-1.5" /></div>
+          <div><label class="block font-semibold mb-1">Total Sugars (g)</label><input name="sugar" type="number" step="0.1" placeholder="e.g. 30" class="w-full rounded-lg border border-[#DCD2C4] px-2.5 py-1.5" /></div>
+          <div><label class="block font-semibold mb-1">Added Sugars (g)</label><input name="addedSugar" type="number" step="0.1" placeholder="e.g. 25" class="w-full rounded-lg border border-[#DCD2C4] px-2.5 py-1.5" /></div>
+          <div><label class="block font-semibold mb-1">Protein (g)</label><input name="protein" type="number" step="0.1" placeholder="e.g. 6" class="w-full rounded-lg border border-[#DCD2C4] px-2.5 py-1.5" /></div>
+          <div><label class="block font-semibold mb-1">Cost ($ / kg)</label><input name="costPerKg" type="number" step="0.5" placeholder="e.g. 12" class="w-full rounded-lg border border-[#DCD2C4] px-2.5 py-1.5" /></div>
+        </div>
+        <div>
+          <span class="block font-semibold text-[#5C544B] mb-1.5">Contains FDA 9 Major Allergens:</span>
+          <div class="flex flex-wrap gap-2">
+            {['Milk', 'Eggs', 'Wheat', 'Soy', 'Peanuts', 'Tree Nuts', 'Sesame', 'Fish', 'Crustacean Shellfish'].map((al) => (
+              <label class="inline-flex items-center gap-1 rounded border border-[#E5DDD2] px-2 py-1 cursor-pointer">
+                <input type="checkbox" name="allergen" value={al} class="accent-[#B84323]" />
+                <span>{al}</span>
+              </label>
+            ))}
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" id="btn-cancel-custom" class="rounded-lg border border-[#DCD2C4] px-4 py-2 font-semibold text-[#5C544B]">Cancel</button>
+          <button type="submit" class="pl-btn-primary rounded-lg px-4 py-2 font-bold">Add to Recipe</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Unlock / Checkout Modal -->
+  <div id="modal-unlock" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+    <div class="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-[#EFE8DE] pb-3">
+        <div>
+          <h3 class="font-editorial text-xl font-bold text-[#1F1B16]">Unlock Clean 300 DPI Print Pack</h3>
+          <p class="text-[11px] text-[#7A6F64]">Compare: ReciPal $59/mo ($708/yr) vs PantryLabel {SITE.priceDisplay} once — <strong class="text-[#2F5D50]">Save $688 in year 1</strong></p>
+        </div>
+        <button id="btn-close-unlock" type="button" class="text-sm text-[#7A6F64] hover:text-[#1F1B16]">✕</button>
+      </div>
+
+      <!-- Live Side-by-Side Preview of User's Own Current Recipe -->
+      <div class="grid grid-cols-2 gap-3 rounded-xl border border-[#E5DDD2] bg-[#FBF8F3] p-3">
+        <div class="space-y-1">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-[#963419]">Free Draft (Watermarked)</div>
+          <div id="modal-preview-draft" class="h-32 overflow-hidden rounded border border-[#E5DDD2] bg-white p-1.5 flex items-center justify-center opacity-80"></div>
+        </div>
+        <div class="space-y-1">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-[#2F5D50]">Pro 300 DPI Clean Export ★</div>
+          <div id="modal-preview-clean" class="h-32 overflow-hidden rounded border-2 border-[#2F5D50]/50 bg-white p-1.5 flex items-center justify-center shadow-xs"></div>
+        </div>
+      </div>
+
+      <div class="rounded-xl bg-[#FDF1EC] border border-[#B84323]/20 p-3.5 text-xs space-y-1.5">
+        <div class="font-bold text-[#1F1B16] text-sm">One-Time {SITE.priceDisplay} Lifetime License — Zero Subscription</div>
+        <ul class="grid sm:grid-cols-2 gap-1 text-[#5C544B]">
+          <li>✓ Watermark-free FDA 2020 SVG &amp; PDF</li>
+          <li>✓ Combo Nutrition + Cottage Sticker</li>
+          <li>✓ Avery 5163/5164/22822/22807 sheets</li>
+          <li>✓ 2×3, 2×4, 3×4 &amp; 4×6" thermal PDFs</li>
+          <li>✓ Unlimited saved SKUs &amp; custom items</li>
+          <li>✓ Never locks edits after 60 days</li>
+        </ul>
+      </div>
+
+      <div class="space-y-2">
+        <a id="checkout-link-btn" href="#checkout" target="_blank" rel="noopener" class="block w-full text-center pl-btn-primary rounded-xl px-4 py-3 text-sm font-bold shadow-sm">
+          Unlock Lifetime Pro ({SITE.priceDisplay} Once) →
+        </a>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <button id="btn-modal-test-pdf" type="button" class="cursor-pointer block w-full text-center rounded-xl border border-[#2F5D50]/45 bg-[#F2F7F5] px-3 py-2 text-xs font-semibold text-[#1F3A32] hover:bg-[#E4EFEA] transition">
+            ↓ Free Test PDF (Your Recipe)
+          </button>
+          <button id="btn-sample-avery-pdf" type="button" class="cursor-pointer block w-full text-center rounded-xl border border-[#DCD2C4] bg-[#FBF8F3] px-3 py-2 text-xs font-semibold text-[#5C544B] hover:bg-[#F3ECE2] transition">
+            Sample Clean Avery 5163 ↓
+          </button>
+        </div>
+        <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[11px] text-[#6E6459]">
+          <span>🔒 Creem Secure Checkout</span>
+          <span>⚡ Instant Code + Email</span>
+          <span>🛡 30-Day Full Refund</span>
+        </div>
+      </div>
+
+      <p id="checkout-unconfigured-msg" class="hidden text-center text-[11px] text-[#963419]">
+        Online checkout is being finalized — email <a href={`mailto:${SITE.email}`} class="underline font-semibold">{SITE.email}</a> or enter your license code below.
+      </p>
+      <div class="pt-3 border-t border-[#EFE8DE] space-y-2">
+        <label class="block text-xs font-semibold text-[#5C544B]">Already purchased? Enter unlock code or purchase email:</label>
+        <div class="flex gap-2">
+          <input id="input-unlock-code" type="text" placeholder="PL-XXXXXXXX or email@domain.com" class="flex-1 rounded-lg border border-[#DCD2C4] px-3 py-2 text-xs" />
+          <button id="btn-verify-code" type="button" class="pl-btn-sage rounded-lg px-3.5 py-2 text-xs font-bold">Activate</button>
+        </div>
+        <div id="unlock-msg" class="text-xs"></div>
+        <button id="btn-resend-code" type="button" class="text-[11px] text-[#7A6F64] underline hover:text-[#1F1B16]">
+          Lost your code? Resend unlock email
+        </button>
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  import { USDA_INGREDIENTS, INGREDIENT_BY_ID, type UsdaIngredient, type AllergenCode } from '../data/usda-ingredients';
+  import { STATE_BY_SLUG } from '../data/cottage-food-states';
+  import { RECIPE_PRESETS } from '../data/recipe-presets';
+  import {
+    computeRecipeAnalysis,
+    renderFdaNutritionSvg,
+    renderCottageStickerSvg,
+    renderComboLabelSvg,
+    parseRecipeText,
+    type RecipeState,
+    type WeightUnit,
+  } from '../lib/fda-engine';
+  import {
+    downloadSvgFile,
+    downloadPngFile,
+    downloadSingleThermalPdf,
+    downloadAverySheetPdf,
+    type AveryTemplateId,
+  } from '../lib/export-pdf';
+
+  const STORAGE_KEY = 'pantrylabel_state_v1';
+  const CUSTOM_ING_KEY = 'pantrylabel_custom_ings_v1';
+  const PRO_KEY = 'pantrylabel_pro_unlocked_v1';
+
+  let customIngredients: UsdaIngredient[] = [];
+  try {
+    customIngredients = JSON.parse(localStorage.getItem(CUSTOM_ING_KEY) || '[]');
+  } catch {}
+
+  let state: RecipeState = structuredClone(RECIPE_PRESETS[0].state);
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) state = { ...state, ...JSON.parse(saved) };
+  } catch {}
+
+  // Support deep link ?state=texas or ?preset=tahini-maple-granola
+  const params = new URLSearchParams(location.search);
+  const paramPreset = params.get('preset');
+  if (paramPreset) {
+    const found = RECIPE_PRESETS.find((p) => p.id === paramPreset);
+    if (found) state = structuredClone(found.state);
+  }
+  const paramState = params.get('state');
+  if (paramState && STATE_BY_SLUG[paramState]) {
+    state.stateSlug = paramState;
+  }
+
+  let activeMode: 'nutrition' | 'sticker' | 'cost' = params.get('mode') === 'sticker' ? 'sticker' : params.get('mode') === 'cost' ? 'cost' : 'nutrition';
+  let isPro = false;
+  try {
+    isPro = localStorage.getItem(PRO_KEY) === '1';
+  } catch {}
+  let checkoutUrl = '';
+  let previewTracked = false;
+
+  const historyStack: string[] = [JSON.stringify(state)];
+  let historyIdx = 0;
+
+  function pushHistory() {
+    const snap = JSON.stringify(state);
+    if (historyStack[historyIdx] === snap) return;
+    historyStack.splice(historyIdx + 1);
+    historyStack.push(snap);
+    if (historyStack.length > 30) historyStack.shift();
+    historyIdx = historyStack.length - 1;
+    try { localStorage.setItem(STORAGE_KEY, snap); } catch {}
+    updateUndoButtons();
+  }
+
+  function updateUndoButtons() {
+    const u = document.getElementById('btn-undo') as HTMLButtonElement | null;
+    const r = document.getElementById('btn-redo') as HTMLButtonElement | null;
+    if (u) u.disabled = historyIdx <= 0;
+    if (r) r.disabled = historyIdx >= historyStack.length - 1;
+  }
+
+  function showToast(msg: string) {
+    const el = document.getElementById('studio-toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.remove('hidden');
+    clearTimeout((el as any)._t);
+    (el as any)._t = setTimeout(() => el.classList.add('hidden'), 4200);
+  }
+
+  function trackEvent(type: string, meta = '') {
+    try {
+      if ((window as any).__mfIsAdmin) return;
+      const payload = JSON.stringify({
+        type,
+        path: '/studio/',
+        meta,
+        referrer: (window as any).__mfAttr || '',
+        sid: (window as any).__mfSid || '',
+      });
+      if (navigator.sendBeacon) {
+        const ok = navigator.sendBeacon('/api/track', new Blob([payload], { type: 'application/json' }));
+        if (ok) return;
+      }
+      fetch('/api/track', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        keepalive: true,
+        body: payload,
+      }).catch(() => {});
+    } catch {}
+  }
+
+  trackEvent('editor_visit', activeMode);
+
+  function lookupIngredient(id: string): UsdaIngredient | undefined {
+    return INGREDIENT_BY_ID[id] || customIngredients.find((c) => c.id === id);
+  }
+
+  function syncInputsFromState() {
+    const setVal = (id: string, val: string | number) => {
+      const el = document.getElementById(id) as HTMLInputElement | HTMLSelectElement | null;
+      if (el) el.value = String(val);
+    };
+    setVal('f-product', state.productName);
+    setVal('f-brand', state.brandName);
+    setVal('f-state', state.stateSlug);
+    setVal('f-address', state.producerAddress);
+    setVal('f-permit', state.permitNumber);
+    setVal('f-packages', state.packagesPerBatch);
+    setVal('f-servings', state.servingsPerContainer);
+    setVal('f-serving-label', state.servingSizeLabel);
+    setVal('f-moisture', state.moistureLossPct);
+    setVal('f-pkg-cost', state.packagingCostPerPkg);
+    setVal('f-lbl-cost', state.labelStickerCostPerPkg);
+    setVal('f-labor-min', state.laborMinutesPerBatch);
+    setVal('f-labor-rate', state.laborHourlyRate);
+    setVal('f-retail-price', state.targetRetailPrice);
+    const mVal = document.getElementById('moisture-val');
+    if (mVal) mVal.textContent = `${state.moistureLossPct}%`;
+    const u2 = document.getElementById('f-under2') as HTMLInputElement | null;
+    if (u2) u2.checked = Boolean(state.groupUnderTwoPct);
+    const cb = document.getElementById('f-combo-nutrition') as HTMLInputElement | null;
+    if (cb) cb.checked = Boolean(state.includeNutritionOnSticker);
+    const logoLbl = document.getElementById('logo-upload-label');
+    const clearLogoBtn = document.getElementById('btn-clear-logo');
+    if (logoLbl) logoLbl.textContent = state.brandLogoDataUrl ? 'Change Logo' : '+ Brand Logo';
+    clearLogoBtn?.classList.toggle('hidden', !state.brandLogoDataUrl);
+  }
+
+  function getCurrentSvgOutput(watermarked: boolean) {
+    const analysis = computeRecipeAnalysis(state, lookupIngredient);
+    const stInfo = STATE_BY_SLUG[state.stateSlug] || STATE_BY_SLUG['texas'];
+    if (activeMode === 'sticker') {
+      if (state.includeNutritionOnSticker) {
+        const comboSize: '3.33x4' | '4x6' = state.stickerSize === '4x6' ? '4x6' : '3.33x4';
+        const c = renderComboLabelSvg({
+          size: comboSize,
+          panel: analysis.panel,
+          servingSizeLabel: state.servingSizeLabel || '1 serving',
+          productName: state.productName,
+          brandName: state.brandName,
+          producerAddress: state.producerAddress,
+          permitNumber: state.permitNumber,
+          ingredientStatement: analysis.ingredientStatement,
+          allergenStatement: analysis.allergenStatement,
+          netWeightDisplay: analysis.netWeightDisplay,
+          disclaimerText: stInfo.disclaimerText,
+          watermarked,
+          logoDataUrl: state.brandLogoDataUrl,
+        });
+        return { ...c, analysis, stInfo };
+      }
+      const s = renderCottageStickerSvg({
+        size: state.stickerSize,
+        productName: state.productName,
+        brandName: state.brandName,
+        producerAddress: state.producerAddress,
+        permitNumber: state.permitNumber,
+        ingredientStatement: analysis.ingredientStatement,
+        allergenStatement: analysis.allergenStatement,
+        netWeightDisplay: analysis.netWeightDisplay,
+        disclaimerText: stInfo.disclaimerText,
+        watermarked,
+        logoDataUrl: state.brandLogoDataUrl,
+      });
+      return { ...s, analysis, stInfo };
+    }
+    const n = renderFdaNutritionSvg(analysis.panel, state.servingSizeLabel || '1 serving', state.labelFormat, watermarked);
+    const widthIn = state.labelFormat === 'tabular' ? 4.0 : state.labelFormat === 'linear' ? 3.5 : 2.15;
+    const heightIn = +(widthIn * (n.height / n.width)).toFixed(2);
+    return { ...n, widthIn, heightIn, analysis, stInfo };
+  }
+
+  function renderAll() {
+    const out = getCurrentSvgOutput(!isPro);
+    const { analysis, stInfo } = out;
+
+    // Batch pill
+    const pill = document.getElementById('batch-weight-pill');
+    if (pill) {
+      pill.textContent = `Raw ${Math.round(analysis.perServing.rawWeightG)}g → Baked ${Math.round(analysis.perServing.cookedWeightG)}g (${analysis.netWeightDisplay}/pkg)`;
+    }
+
+    // State strip
+    const stTitle = document.getElementById('state-rule-title');
+    const stDisc = document.getElementById('state-rule-disclaimer');
+    const stLink = document.getElementById('state-rule-link') as HTMLAnchorElement | null;
+    if (stTitle) stTitle.textContent = `${stInfo.name}: ${stInfo.salesCap}`;
+    if (stDisc) stDisc.textContent = `Mandatory wording: "${stInfo.disclaimerText}"`;
+    if (stLink) stLink.href = `/states/${stInfo.slug}/`;
+
+    // Recipe rows
+    const listEl = document.getElementById('recipe-items-list');
+    if (listEl) {
+      if (state.items.length === 0) {
+        listEl.innerHTML = `<div class="rounded-lg border border-dashed border-[#DCD2C4] p-4 text-center text-xs text-[#7A6F64]">No ingredients yet. Search USDA ingredients above or click a quick preset.</div>`;
+      } else {
+        listEl.innerHTML = state.items
+          .map((item) => {
+            const ing = item.customIngredient || lookupIngredient(item.ingredientId);
+            if (!ing) return '';
+            const rec = analysis.resolved.find((r) => r.item.uid === item.uid);
+            const grams = rec ? Math.round(rec.grams) : 0;
+            const cost = rec ? rec.itemCost : 0;
+            const costKg = item.costPerKg !== undefined ? item.costPerKg : ing.defaultCostPerKg;
+            const units: WeightUnit[] = ['g', 'oz', 'lb'];
+            if (ing.gPerCup) units.push('cup');
+            if (ing.gPerTbsp) units.push('tbsp');
+            if (ing.gPerTsp) units.push('tsp');
+            if (ing.gPerUnit) units.push('unit');
+            return `<div class="flex flex-wrap sm:flex-nowrap items-center gap-2 rounded-lg border border-[#EAE2D7] bg-[#FBF8F3]/70 px-3 py-2 text-xs">
+              <div class="min-w-0 flex-1">
+                <div class="font-semibold text-[#1F1B16] truncate">${ing.name}</div>
+                <div class="text-[10px] text-[#7A6F64] flex flex-wrap gap-2">
+                  <span class="tabular-nums">${grams}g</span>
+                  <span>•</span>
+                  <span class="tabular-nums">$${cost.toFixed(2)}</span>
+                  ${ing.allergens?.length ? `<span class="font-bold text-[#963419]">• ${ing.allergens.join(', ')}</span>` : ''}
+                </div>
+              </div>
+              <input data-uid="${item.uid}" data-field="qty" type="number" min="0" step="any" value="${item.qty}" class="item-inp w-18 rounded border border-[#DCD2C4] bg-white px-2 py-1 text-right text-xs font-semibold tabular-nums" />
+              <select data-uid="${item.uid}" data-field="unit" class="item-inp rounded border border-[#DCD2C4] bg-white px-1.5 py-1 text-xs">
+                ${units.map((u) => `<option value="${u}" ${item.unit === u ? 'selected' : ''}>${u === 'unit' ? (ing.unitLabel || 'unit') : u}</option>`).join('')}
+              </select>
+              <div class="flex items-center gap-1" title="Price per kg ($)">
+                <span class="text-[10px] text-[#7A6F64]">$/kg</span>
+                <input data-uid="${item.uid}" data-field="cost" type="number" min="0" step="0.5" value="${costKg}" class="item-inp w-14 rounded border border-[#DCD2C4] bg-white px-1.5 py-1 text-right text-[11px] tabular-nums" />
+              </div>
+              <button type="button" data-del="${item.uid}" class="del-item text-[#8E8275] hover:text-[#B84323] px-1 font-bold" aria-label="Remove">✕</button>
+            </div>`;
+          })
+          .join('');
+      }
+    }
+
+    // Cost summary cards
+    const costGrid = document.getElementById('cost-summary-grid');
+    if (costGrid) {
+      const c = analysis.cost;
+      costGrid.innerHTML = `
+        <div class="rounded-lg border border-[#EAE2D7] bg-[#FBF8F3] p-3">
+          <div class="text-[10px] font-semibold uppercase tracking-wider text-[#7A6F64]">COGS / Package</div>
+          <div class="mt-1 text-lg font-bold text-[#1F1B16] tabular-nums">$${c.cogsPerPkg.toFixed(2)}</div>
+          <div class="text-[10px] text-[#7A6F64]">Ing $${c.ingCostPerPkg.toFixed(2)} • Batch $${c.totalBatchCost.toFixed(2)}</div>
+        </div>
+        <div class="rounded-lg border border-[#EAE2D7] bg-[#FBF8F3] p-3">
+          <div class="text-[10px] font-semibold uppercase tracking-wider text-[#7A6F64]">Farmers Market Profit</div>
+          <div class="mt-1 text-lg font-bold text-[#2F5D50] tabular-nums">$${c.retailGrossProfit.toFixed(2)}</div>
+          <div class="text-[10px] text-[#2F5D50] font-semibold">${c.retailMarginPct.toFixed(0)}% margin @ $${c.targetRetail.toFixed(2)}</div>
+        </div>
+        <div class="rounded-lg border border-[#EAE2D7] bg-[#FBF8F3] p-3">
+          <div class="text-[10px] font-semibold uppercase tracking-wider text-[#7A6F64]">50% Wholesale Margin</div>
+          <div class="mt-1 text-lg font-bold ${c.wholesaleMarginPct >= 30 ? 'text-[#2F5D50]' : 'text-[#B84323]'} tabular-nums">${c.wholesaleMarginPct.toFixed(0)}%</div>
+          <div class="text-[10px] text-[#7A6F64]">Wholesale $${c.wholesalePrice.toFixed(2)}/pkg</div>
+        </div>
+        <div class="rounded-lg border border-[#2F5D50]/25 bg-[#F2F7F5] p-3">
+          <div class="text-[10px] font-semibold uppercase tracking-wider text-[#2F5D50]">Suggested Retail</div>
+          <div class="mt-1 text-lg font-bold text-[#1F1B16] tabular-nums">$${c.suggestedRetail.toFixed(2)}</div>
+          <div class="text-[10px] text-[#4C6E63]">Suggested W/S $${c.suggestedWholesale.toFixed(2)}</div>
+        </div>`;
+    }
+
+    // Compliance checks
+    const compList = document.getElementById('compliance-list');
+    const compBadge = document.getElementById('compliance-badge');
+    const hasErr = analysis.checks.some((c) => c.level === 'error');
+    const hasWarn = analysis.checks.some((c) => c.level === 'warn');
+    if (compBadge) {
+      if (hasErr) {
+        compBadge.className = 'rounded-full bg-red-100 text-red-800 px-2.5 py-0.5 text-[11px] font-bold';
+        compBadge.textContent = 'Action Needed';
+      } else if (hasWarn) {
+        compBadge.className = 'rounded-full bg-amber-100 text-amber-900 px-2.5 py-0.5 text-[11px] font-bold';
+        compBadge.textContent = 'Review Tips';
+      } else {
+        compBadge.className = 'rounded-full bg-emerald-100 text-emerald-900 px-2.5 py-0.5 text-[11px] font-bold';
+        compBadge.textContent = 'All Checks Passed';
+      }
+    }
+    if (compList) {
+      compList.innerHTML = analysis.checks
+        .map((ck) => {
+          const icon = ck.level === 'pass' ? '✓' : ck.level === 'error' ? '!' : '▲';
+          const cls =
+            ck.level === 'pass'
+              ? 'border-[#2F5D50]/20 bg-[#F2F7F5] text-[#1F3A32]'
+              : ck.level === 'error'
+              ? 'border-red-200 bg-red-50 text-red-900'
+              : 'border-amber-200 bg-amber-50/70 text-amber-950';
+          return `<div class="rounded-lg border px-3 py-2 ${cls}">
+            <div class="font-semibold">${icon} ${ck.title}</div>
+            <div class="mt-0.5 opacity-85">${ck.detail}</div>
+          </div>`;
+        })
+        .join('');
+    }
+
+    // SVG Preview
+    const svgBox = document.getElementById('svg-preview-box');
+    if (svgBox) svgBox.innerHTML = out.svg;
+    const outIng = document.getElementById('out-ingredients');
+    const outAll = document.getElementById('out-allergens');
+    const outNet = document.getElementById('out-netwt');
+    if (outIng) outIng.textContent = analysis.ingredientStatement || 'Add ingredients to generate list.';
+    if (outAll) {
+      outAll.textContent = analysis.allergenStatement || 'No FDA Top-9 major allergens detected.';
+      outAll.className = analysis.allergenStatement ? 'mt-1.5 font-bold text-[#963419]' : 'mt-1.5 text-[#7A6F64]';
+    }
+    if (outNet) {
+      outNet.innerHTML = `<span>${state.brandName || 'Your Kitchen'} • ${stInfo.abbr}</span><strong class="text-[#1F1B16]">${analysis.netWeightDisplay}</strong>`;
+    }
+
+    // Mode tabs UI
+    document.querySelectorAll('.mode-tab').forEach((btn) => {
+      const m = btn.getAttribute('data-mode');
+      btn.className =
+        m === activeMode
+          ? 'mode-tab rounded-lg px-3 py-2 text-xs sm:text-sm font-semibold bg-white text-[#1F1B16] shadow-2xs'
+          : 'mode-tab rounded-lg px-3 py-2 text-xs sm:text-sm font-semibold text-[#5C544B] hover:text-[#1F1B16]';
+    });
+    const pTitle = document.getElementById('preview-title');
+    if (pTitle) {
+      pTitle.textContent =
+        activeMode === 'sticker'
+          ? state.includeNutritionOnSticker
+            ? `Live ${stInfo.abbr} Combo Retail Label (${state.stickerSize === '4x6' ? '4×6' : '3.33×4'}")`
+            : `Live ${stInfo.abbr} Cottage Sticker (${state.stickerSize}")`
+          : 'Live FDA 2020 Vector Preview';
+    }
+    document.getElementById('format-controls-nutrition')?.classList.toggle('hidden', activeMode === 'sticker');
+    document.getElementById('format-controls-sticker')?.classList.toggle('hidden', activeMode !== 'sticker');
+    document.getElementById('combo-toggle-bar')?.classList.toggle('hidden', activeMode !== 'sticker');
+    document.getElementById('card-cost-controls')?.classList.toggle('ring-2', activeMode === 'cost');
+    document.getElementById('card-cost-controls')?.classList.toggle('ring-[#B84323]/40', activeMode === 'cost');
+
+    document.querySelectorAll('.nfmt-btn').forEach((b) => {
+      const on = b.getAttribute('data-nfmt') === state.labelFormat;
+      b.className = on
+        ? 'nfmt-btn rounded px-2 py-1 font-semibold bg-[#1F1B16] text-white'
+        : 'nfmt-btn rounded px-2 py-1 font-semibold text-[#5C544B] hover:bg-white';
+    });
+    document.querySelectorAll('.ssize-btn').forEach((b) => {
+      const on = b.getAttribute('data-ssize') === state.stickerSize;
+      b.className = on
+        ? 'ssize-btn rounded px-2 py-1 font-semibold bg-[#1F1B16] text-white'
+        : 'ssize-btn rounded px-2 py-1 font-semibold text-[#5C544B] hover:bg-white';
+    });
+
+    // Pro UI state
+    document.getElementById('pro-upsell-box')?.classList.toggle('hidden', isPro);
+    document.getElementById('pro-unlocked-box')?.classList.toggle('hidden', !isPro);
+    const proBtn = document.getElementById('btn-pro-status');
+    if (proBtn) {
+      proBtn.textContent = isPro ? '✓ Pro Lifetime Active' : 'Unlock Clean 300 DPI ($19.90) →';
+    }
+    const topUnlockBtn = document.getElementById('btn-top-unlock-pro');
+    if (topUnlockBtn) {
+      topUnlockBtn.textContent = isPro ? 'Download Clean 300 DPI PDF ↓' : 'Unlock Clean 300 DPI ($19.90) →';
+    }
+    const mobDlBtn = document.getElementById('mob-btn-download-pdf');
+    if (mobDlBtn) {
+      mobDlBtn.textContent = isPro ? 'Download Clean PDF ↓' : 'Download PDF →';
+    }
+
+    if (!previewTracked) {
+      previewTracked = true;
+      trackEvent('preview_generated', state.stateSlug);
+    }
+  }
+
+  // Wire field bindings
+  function bindInput(id: string, fn: (val: string) => void) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener('input', (e) => {
+      fn((e.target as HTMLInputElement).value);
+      pushHistory();
+      renderAll();
+    });
+  }
+  bindInput('f-product', (v) => (state.productName = v));
+  bindInput('f-brand', (v) => (state.brandName = v));
+  bindInput('f-state', (v) => (state.stateSlug = v));
+  bindInput('f-address', (v) => (state.producerAddress = v));
+  bindInput('f-permit', (v) => (state.permitNumber = v));
+  bindInput('f-packages', (v) => (state.packagesPerBatch = Math.max(1, Number(v) || 1)));
+  bindInput('f-servings', (v) => (state.servingsPerContainer = Math.max(0.5, Number(v) || 1)));
+  bindInput('f-serving-label', (v) => (state.servingSizeLabel = v));
+  bindInput('f-moisture', (v) => {
+    state.moistureLossPct = Math.max(0, Math.min(50, Number(v) || 0));
+    const mv = document.getElementById('moisture-val');
+    if (mv) mv.textContent = `${state.moistureLossPct}%`;
+  });
+  bindInput('f-pkg-cost', (v) => (state.packagingCostPerPkg = Math.max(0, Number(v) || 0)));
+  bindInput('f-lbl-cost', (v) => (state.labelStickerCostPerPkg = Math.max(0, Number(v) || 0)));
+  bindInput('f-labor-min', (v) => (state.laborMinutesPerBatch = Math.max(0, Number(v) || 0)));
+  bindInput('f-labor-rate', (v) => (state.laborHourlyRate = Math.max(0, Number(v) || 0)));
+  bindInput('f-retail-price', (v) => (state.targetRetailPrice = Math.max(0.1, Number(v) || 0.1)));
+
+  document.getElementById('f-under2')?.addEventListener('change', (e) => {
+    state.groupUnderTwoPct = (e.target as HTMLInputElement).checked;
+    pushHistory();
+    renderAll();
+  });
+
+  // Delegated recipe item editing
+  document.getElementById('recipe-items-list')?.addEventListener('change', (e) => {
+    const t = e.target as HTMLInputElement | HTMLSelectElement;
+    const uid = t.getAttribute('data-uid');
+    const field = t.getAttribute('data-field');
+    if (!uid || !field) return;
+    const item = state.items.find((i) => i.uid === uid);
+    if (!item) return;
+    if (field === 'qty') item.qty = Math.max(0, Number(t.value) || 0);
+    if (field === 'unit') item.unit = t.value as WeightUnit;
+    if (field === 'cost') item.costPerKg = Math.max(0, Number(t.value) || 0);
+    pushHistory();
+    renderAll();
+  });
+  document.getElementById('recipe-items-list')?.addEventListener('click', (e) => {
+    const btn = (e.target as HTMLElement).closest('.del-item') as HTMLElement | null;
+    if (!btn) return;
+    const uid = btn.getAttribute('data-del');
+    state.items = state.items.filter((i) => i.uid !== uid);
+    pushHistory();
+    renderAll();
+  });
+
+  // Search USDA + custom ingredients
+  const searchInput = document.getElementById('ing-search') as HTMLInputElement | null;
+  const resultsBox = document.getElementById('ing-results');
+  function renderSearchDropdown(q: string) {
+    if (!resultsBox) return;
+    const term = q.trim().toLowerCase();
+    const all = [...customIngredients, ...USDA_INGREDIENTS];
+    const matches = term
+      ? all.filter((i) => i.name.toLowerCase().includes(term) || i.category.toLowerCase().includes(term)).slice(0, 14)
+      : all.slice(0, 10);
+    if (!matches.length) {
+      resultsBox.innerHTML = `<div class="p-3 text-xs text-[#7A6F64]">No match for "${q}". Click <strong>+ Custom Ingredient</strong> above to add any supplier item.</div>`;
+    } else {
+      resultsBox.innerHTML = matches
+        .map(
+          (m) => `<button type="button" data-add-ing="${m.id}" class="add-ing-opt w-full px-3.5 py-2 text-left hover:bg-[#FDF1EC] flex items-center justify-between gap-2 text-xs">
+            <div>
+              <div class="font-semibold text-[#1F1B16]">${m.name}</div>
+              <div class="text-[10px] text-[#7A6F64]">${m.category} • ${m.kcal} kcal/100g ${m.allergens?.length ? '• ' + m.allergens.join(', ') : ''}</div>
+            </div>
+            <span class="rounded bg-[#F5EFE6] px-2 py-0.5 text-[10px] font-bold text-[#B84323]">+ Add</span>
+          </button>`
+        )
+        .join('');
+    }
+    resultsBox.classList.remove('hidden');
+  }
+  searchInput?.addEventListener('focus', () => renderSearchDropdown(searchInput.value));
+  searchInput?.addEventListener('input', () => renderSearchDropdown(searchInput.value));
+  document.addEventListener('click', (e) => {
+    if (resultsBox && searchInput && !resultsBox.contains(e.target as Node) && e.target !== searchInput) {
+      resultsBox.classList.add('hidden');
+    }
+  });
+  resultsBox?.addEventListener('click', (e) => {
+    const btn = (e.target as HTMLElement).closest('.add-ing-opt') as HTMLElement | null;
+    if (!btn) return;
+    const id = btn.getAttribute('data-add-ing') || '';
+    const ing = lookupIngredient(id);
+    if (!ing) return;
+    state.items.push({
+      uid: 'u' + Date.now() + Math.random().toString(36).slice(2, 5),
+      ingredientId: ing.id,
+      qty: ing.gPerUnit ? 1 : 100,
+      unit: ing.gPerUnit ? 'unit' : 'g',
+      customIngredient: ing.category === 'Custom' ? ing : undefined,
+    });
+    if (searchInput) searchInput.value = '';
+    resultsBox.classList.add('hidden');
+    pushHistory();
+    renderAll();
+  });
+
+  // Scale batch buttons
+  document.querySelectorAll('.scale-btn').forEach((b) => {
+    b.addEventListener('click', () => {
+      const mult = Number(b.getAttribute('data-scale') || 1);
+      state.items = state.items.map((it) => ({ ...it, qty: +(it.qty * mult).toFixed(2) }));
+      state.packagesPerBatch = Math.max(1, Math.round(state.packagesPerBatch * mult));
+      syncInputsFromState();
+      pushHistory();
+      renderAll();
+      showToast(`Scaled recipe ×${mult} (${state.packagesPerBatch} packages)`);
+    });
+  });
+
+  // Preset buttons
+  function highlightPreset(activeId: string) {
+    document.querySelectorAll('.preset-btn').forEach((btn) => {
+      const on = Boolean(activeId) && btn.getAttribute('data-preset') === activeId;
+      btn.className = on
+        ? 'preset-btn rounded-full border px-3 py-1 text-xs font-medium transition border-[#B84323] bg-[#FDF1EC] text-[#B84323]'
+        : 'preset-btn rounded-full border px-3 py-1 text-xs font-medium transition border-[#E5DDD2] bg-[#FBF8F3] text-[#5C544B] hover:border-[#B84323]/50 hover:text-[#1F1B16]';
+    });
+  }
+  const initialMatchedPreset = paramPreset
+    ? RECIPE_PRESETS.find((p) => p.id === paramPreset)
+    : RECIPE_PRESETS.find((p) => p.state.productName === state.productName);
+  highlightPreset(initialMatchedPreset?.id || '');
+  document.querySelectorAll('.preset-btn').forEach((b) => {
+    b.addEventListener('click', () => {
+      const pid = b.getAttribute('data-preset') || '';
+      const found = RECIPE_PRESETS.find((p) => p.id === pid);
+      if (!found) return;
+      state = structuredClone(found.state);
+      highlightPreset(pid);
+      syncInputsFromState();
+      pushHistory();
+      renderAll();
+      showToast(`Loaded preset: ${found.label}`);
+    });
+  });
+
+  // Mode, format, sticker size tabs
+  document.querySelectorAll('.mode-tab').forEach((b) => {
+    b.addEventListener('click', () => {
+      activeMode = b.getAttribute('data-mode') as any;
+      renderAll();
+      const costCard = document.getElementById('card-cost-controls');
+      if (costCard) {
+        costCard.classList.toggle('ring-2', activeMode === 'cost');
+        costCard.classList.toggle('ring-[#B84323]/40', activeMode === 'cost');
+      }
+      if (activeMode === 'cost') {
+        costCard?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  });
+  document.querySelectorAll('.nfmt-btn').forEach((b) => {
+    b.addEventListener('click', () => {
+      state.labelFormat = b.getAttribute('data-nfmt') as any;
+      pushHistory();
+      renderAll();
+    });
+  });
+  document.querySelectorAll('.ssize-btn').forEach((b) => {
+    b.addEventListener('click', () => {
+      state.stickerSize = b.getAttribute('data-ssize') as any;
+      const selAvery = document.getElementById('sel-avery') as HTMLSelectElement | null;
+      if (selAvery) {
+        if (state.stickerSize === '2x4') selAvery.value = 'avery-5163';
+        else if (state.stickerSize === '3.33x4') selAvery.value = 'avery-5164';
+        else if (state.stickerSize === '2x3') selAvery.value = 'avery-22822';
+      }
+      pushHistory();
+      renderAll();
+    });
+  });
+
+  // Undo / Redo / Clear / JSON Backup
+  document.getElementById('btn-undo')?.addEventListener('click', () => {
+    if (historyIdx <= 0) return;
+    historyIdx--;
+    state = JSON.parse(historyStack[historyIdx]);
+    syncInputsFromState();
+    updateUndoButtons();
+    renderAll();
+  });
+  document.getElementById('btn-redo')?.addEventListener('click', () => {
+    if (historyIdx >= historyStack.length - 1) return;
+    historyIdx++;
+    state = JSON.parse(historyStack[historyIdx]);
+    syncInputsFromState();
+    updateUndoButtons();
+    renderAll();
+  });
+  document.getElementById('btn-clear-items')?.addEventListener('click', () => {
+    state.items = [];
+    pushHistory();
+    renderAll();
+  });
+  document.getElementById('btn-export-json')?.addEventListener('click', () => {
+    const slug = (state.productName || 'recipe').toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 40);
+    const blob = new Blob([JSON.stringify({ version: 1, state, customIngredients }, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `pantrylabel-${slug}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast('Recipe backup JSON downloaded.');
+  });
+  document.getElementById('input-import-json')?.addEventListener('change', async (e) => {
+    const f = (e.target as HTMLInputElement).files?.[0];
+    if (!f) return;
+    try {
+      const parsed = JSON.parse(await f.text());
+      if (parsed.state) state = { ...state, ...parsed.state };
+      if (Array.isArray(parsed.customIngredients)) {
+        customIngredients = parsed.customIngredients;
+        localStorage.setItem(CUSTOM_ING_KEY, JSON.stringify(customIngredients));
+      }
+      syncInputsFromState();
+      pushHistory();
+      renderAll();
+      showToast('Recipe restored from JSON.');
+    } catch {
+      showToast('Invalid JSON recipe file.');
+    }
+  });
+
+  // Custom ingredient modal
+  const customModal = document.getElementById('modal-custom');
+  const closeCustom = () => customModal?.classList.add('hidden');
+  document.getElementById('btn-open-custom')?.addEventListener('click', () => customModal?.classList.remove('hidden'));
+  document.getElementById('btn-close-custom')?.addEventListener('click', closeCustom);
+  document.getElementById('btn-cancel-custom')?.addEventListener('click', closeCustom);
+  document.getElementById('form-custom-ing')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target as HTMLFormElement);
+    const name = String(fd.get('name') || '').trim();
+    if (!name) return;
+    const allergens = fd.getAll('allergen').map((x) => String(x) as AllergenCode);
+    const custom: UsdaIngredient = {
+      id: 'custom-' + Date.now(),
+      name,
+      labelName: String(fd.get('labelName') || '').trim() || name,
+      category: 'Custom',
+      fdcId: 'CUSTOM',
+      kcal: Number(fd.get('kcal')) || 0,
+      fat: Number(fd.get('fat')) || 0,
+      satFat: Number(fd.get('satFat')) || 0,
+      transFat: 0,
+      chol: 0,
+      sodium: Number(fd.get('sodium')) || 0,
+      carb: Number(fd.get('carb')) || 0,
+      fiber: Number(fd.get('fiber')) || 0,
+      sugar: Number(fd.get('sugar')) || 0,
+      addedSugar: Number(fd.get('addedSugar')) || 0,
+      protein: Number(fd.get('protein')) || 0,
+      vitD: 0,
+      calcium: 0,
+      iron: 0,
+      potassium: 0,
+      allergens,
+      defaultCostPerKg: Number(fd.get('costPerKg')) || 10,
+    };
+    customIngredients.unshift(custom);
+    try { localStorage.setItem(CUSTOM_ING_KEY, JSON.stringify(customIngredients)); } catch {}
+    state.items.push({ uid: 'cu-' + Date.now(), ingredientId: custom.id, qty: 100, unit: 'g', customIngredient: custom });
+    (e.target as HTMLFormElement).reset();
+    closeCustom();
+    pushHistory();
+    renderAll();
+    showToast(`Added custom ingredient: ${name}`);
+  });
+
+  // Unlock modal & Pro gating (instant 0ms open)
+  const unlockModal = document.getElementById('modal-unlock');
+  function openUnlockModal(reason = 'export') {
+    trackEvent('modal_open', reason);
+    const draftEl = document.getElementById('modal-preview-draft');
+    const cleanEl = document.getElementById('modal-preview-clean');
+    if (draftEl && cleanEl) {
+      const dOut = getCurrentSvgOutput(true);
+      const cOut = getCurrentSvgOutput(false);
+      draftEl.innerHTML = dOut.svg.replace('<svg ', '<svg style="max-height:112px;max-width:100%;width:auto;height:auto;" ');
+      cleanEl.innerHTML = cOut.svg.replace('<svg ', '<svg style="max-height:112px;max-width:100%;width:auto;height:auto;" ');
+    }
+    unlockModal?.classList.remove('hidden');
+  }
+  async function exportFreeTestPdf(source = 'top_bar') {
+    const out = getCurrentSvgOutput(!isPro);
+    await downloadSingleThermalPdf({
+      svgString: out.svg,
+      svgWidth: out.width,
+      svgHeight: out.height,
+      widthIn: out.widthIn,
+      heightIn: out.heightIn,
+      filename: `${safeSlug()}-${activeMode === 'sticker' ? 'sticker' : 'nutrition'}-test-draft.pdf`,
+    });
+    trackEvent('preview_download', `${source}:${activeMode === 'sticker' ? state.stickerSize : state.labelFormat}`);
+    showToast('Free watermarked Test PDF downloaded! Print at 100% scale to check fit.');
+    if (!isPro) document.getElementById('post-draft-upsell')?.classList.remove('hidden');
+  }
+  async function exportPrimaryCleanPdf(source = 'top_bar') {
+    if (!isPro) return openUnlockModal(source);
+    const out = getCurrentSvgOutput(false);
+    await downloadSingleThermalPdf({
+      svgString: out.svg,
+      svgWidth: out.width,
+      svgHeight: out.height,
+      widthIn: out.widthIn,
+      heightIn: out.heightIn,
+      filename: `${safeSlug()}-clean-300dpi-${out.widthIn}x${out.heightIn}in.pdf`,
+    });
+    trackEvent('print_download', `pro_pdf:${source}`);
+    showToast(`Clean 300 DPI PDF (${out.widthIn}"×${out.heightIn}") exported!`);
+  }
+  document.getElementById('checkout-link-btn')?.addEventListener('click', () => {
+    trackEvent('checkout_click', activeMode);
+  });
+  document.getElementById('btn-close-unlock')?.addEventListener('click', () => unlockModal?.classList.add('hidden'));
+  document.getElementById('btn-buy-pro')?.addEventListener('click', () => openUnlockModal('upsell_box'));
+  document.getElementById('btn-post-draft-upgrade')?.addEventListener('click', () => openUnlockModal('post_draft_upsell'));
+  document.getElementById('btn-have-code')?.addEventListener('click', () => openUnlockModal('have_code'));
+  document.getElementById('btn-header-test-pdf')?.addEventListener('click', () => exportFreeTestPdf('header_bar'));
+  document.getElementById('btn-top-test-pdf')?.addEventListener('click', () => exportFreeTestPdf('preview_top_bar'));
+  document.getElementById('btn-modal-test-pdf')?.addEventListener('click', () => {
+    unlockModal?.classList.add('hidden');
+    exportFreeTestPdf('unlock_modal');
+  });
+  document.getElementById('btn-top-unlock-pro')?.addEventListener('click', () => exportPrimaryCleanPdf('preview_top_bar'));
+  document.getElementById('btn-pro-status')?.addEventListener('click', () => {
+    if (isPro) exportPrimaryCleanPdf('header_bar');
+    else openUnlockModal('top_bar');
+  });
+  document.getElementById('mob-btn-download-pdf')?.addEventListener('click', () => {
+    if (isPro) exportPrimaryCleanPdf('mobile_sticky');
+    else openUnlockModal('mobile_sticky');
+  });
+
+  // Combo label checkbox
+  document.getElementById('f-combo-nutrition')?.addEventListener('change', (e) => {
+    state.includeNutritionOnSticker = (e.target as HTMLInputElement).checked;
+    if (state.includeNutritionOnSticker && state.stickerSize !== '3.33x4' && state.stickerSize !== '4x6') {
+      state.stickerSize = '3.33x4';
+      const selAvery = document.getElementById('sel-avery') as HTMLSelectElement | null;
+      if (selAvery) selAvery.value = 'avery-5164';
+    }
+    pushHistory();
+    renderAll();
+  });
+
+  // Paste Recipe Text batch parser
+  const pasteBox = document.getElementById('paste-recipe-box');
+  document.getElementById('btn-toggle-paste')?.addEventListener('click', () => pasteBox?.classList.toggle('hidden'));
+  document.getElementById('btn-close-paste')?.addEventListener('click', () => pasteBox?.classList.add('hidden'));
+  function runPasteImport(replace: boolean) {
+    const ta = document.getElementById('input-paste-recipe') as HTMLTextAreaElement | null;
+    const txt = ta?.value.trim() || '';
+    if (!txt) return showToast('Paste at least one ingredient line first (e.g. "240g bread flour").');
+    const { matched, unmatched } = parseRecipeText(txt, [...customIngredients, ...USDA_INGREDIENTS]);
+    if (!matched.length) {
+      return showToast('Could not match those lines — try simpler names like "240g flour" or use + Custom Ingredient.');
+    }
+    state.items = replace ? matched : [...state.items, ...matched];
+    if (ta) ta.value = '';
+    pasteBox?.classList.add('hidden');
+    pushHistory();
+    renderAll();
+    showToast(
+      `Imported ${matched.length} ingredient${matched.length > 1 ? 's' : ''}` +
+        (unmatched.length ? ` (${unmatched.length} unmatched: ${unmatched.slice(0, 2).join(', ')})` : ' ✓')
+    );
+  }
+  document.getElementById('btn-paste-append')?.addEventListener('click', () => runPasteImport(false));
+  document.getElementById('btn-paste-replace')?.addEventListener('click', () => runPasteImport(true));
+
+  // Per-serving to per-100g converter inside Custom Ingredient modal
+  document.getElementById('btn-convert-per100g')?.addEventListener('click', () => {
+    const sg = Number((document.getElementById('custom-serving-g') as HTMLInputElement | null)?.value || 0);
+    if (!sg || sg <= 0) return showToast('Enter the retail package serving weight in grams first (e.g. 28).');
+    const factor = 100 / sg;
+    const form = document.getElementById('form-custom-ing') as HTMLFormElement | null;
+    if (!form) return;
+    ['kcal', 'fat', 'satFat', 'sodium', 'carb', 'fiber', 'sugar', 'addedSugar', 'protein'].forEach((field) => {
+      const inp = form.elements.namedItem(field) as HTMLInputElement | null;
+      if (inp && inp.value !== '') {
+        const v = Number(inp.value);
+        if (Number.isFinite(v)) inp.value = (v * factor).toFixed(1).replace(/\.0$/, '');
+      }
+    });
+    showToast(`Converted values from per ${sg}g serving to per 100g ✓`);
+  });
+  document.getElementById('btn-clear-custom-fields')?.addEventListener('click', () => {
+    const form = document.getElementById('form-custom-ing') as HTMLFormElement | null;
+    if (!form) return;
+    ['kcal', 'fat', 'satFat', 'sodium', 'carb', 'fiber', 'sugar', 'addedSugar', 'protein', 'costPerKg'].forEach((field) => {
+      const inp = form.elements.namedItem(field) as HTMLInputElement | null;
+      if (inp) inp.value = '';
+    });
+    const sgEl = document.getElementById('custom-serving-g') as HTMLInputElement | null;
+    if (sgEl) sgEl.value = '';
+    showToast('Cleared nutrition fields.');
+  });
+
+  // Local Brand Logo Upload (100% browser-local downscaled PNG, zero upload)
+  document.getElementById('input-brand-logo')?.addEventListener('change', (e) => {
+    const inp = e.target as HTMLInputElement;
+    const file = inp.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const rawUrl = String(reader.result || '');
+      if (!rawUrl.startsWith('data:image/')) return showToast('Please select a PNG, JPG, WebP, or SVG logo.');
+      const img = new Image();
+      img.onload = () => {
+        const maxDim = 240;
+        const scale = Math.min(1, maxDim / Math.max(img.width || 1, img.height || 1));
+        const cw = Math.max(1, Math.round((img.width || 120) * scale));
+        const ch = Math.max(1, Math.round((img.height || 120) * scale));
+        const canvas = document.createElement('canvas');
+        canvas.width = cw;
+        canvas.height = ch;
+        const ctx = canvas.getContext('2d');
+        if (ctx) {
+          ctx.drawImage(img, 0, 0, cw, ch);
+          state.brandLogoDataUrl = canvas.toDataURL('image/png');
+        } else {
+          state.brandLogoDataUrl = rawUrl;
+        }
+        syncInputsFromState();
+        pushHistory();
+        renderAll();
+        showToast('Brand logo added locally to your sticker ✓');
+      };
+      img.onerror = () => showToast('Could not read that image file.');
+      img.src = rawUrl;
+    };
+    reader.readAsDataURL(file);
+    inp.value = '';
+  });
+  document.getElementById('btn-clear-logo')?.addEventListener('click', () => {
+    delete state.brandLogoDataUrl;
+    syncInputsFromState();
+    pushHistory();
+    renderAll();
+    showToast('Brand logo removed.');
+  });
+
+  // Free Sample Clean 300 DPI Avery 5163 PDF (Demo Recipe — lets buyers verify print sharpness before purchasing)
+  document.getElementById('btn-sample-avery-pdf')?.addEventListener('click', async () => {
+    const demoPreset = RECIPE_PRESETS[0].state;
+    const demoAnalysis = computeRecipeAnalysis(demoPreset, lookupIngredient);
+    const demoSvg = renderCottageStickerSvg({
+      size: '2x4',
+      productName: 'Sample Bakery Cookie (300 DPI Test)',
+      brandName: 'PANTRYLABEL PRINT QUALITY DEMO',
+      producerAddress: '123 Market St, Austin, TX 78704',
+      permitNumber: '',
+      ingredientStatement: demoAnalysis.ingredientStatement,
+      allergenStatement: demoAnalysis.allergenStatement,
+      netWeightDisplay: demoAnalysis.netWeightDisplay,
+      disclaimerText: 'MADE IN A HOME KITCHEN THAT IS NOT SUBJECT TO STATE INSPECTION.',
+      watermarked: false,
+    });
+    await downloadAverySheetPdf({
+      template: 'avery-5163',
+      svgString: demoSvg.svg,
+      svgWidth: demoSvg.width,
+      svgHeight: demoSvg.height,
+      filename: 'pantrylabel-sample-clean-avery-5163-demo.pdf',
+      calibrationBorders: true,
+    });
+    trackEvent('preview_download', 'sample_clean_avery_5163');
+    showToast('Sample clean 300 DPI Avery 5163 PDF downloaded! Print at 100% scale to inspect sharpness.');
+  });
+
+  // My Saved Recipes (Browser-Local Multi-SKU Library: 2 free, unlimited Pro)
+  const SAVED_SKUS_KEY = 'pantrylabel_saved_skus_v1';
+  interface SavedSku { id: string; name: string; state: RecipeState; updatedAt: string; }
+  let savedSkus: SavedSku[] = [];
+  try { savedSkus = JSON.parse(localStorage.getItem(SAVED_SKUS_KEY) || '[]'); } catch {}
+  function persistSkus() {
+    try { localStorage.setItem(SAVED_SKUS_KEY, JSON.stringify(savedSkus)); } catch {}
+  }
+  function renderSavedSkus() {
+    const box = document.getElementById('my-recipes-list');
+    if (!box) return;
+    if (!savedSkus.length) {
+      box.innerHTML = '<span class="text-[11px] text-[#8E8275]">None saved yet (free: up to 2 SKUs, Pro: unlimited)</span>';
+      return;
+    }
+    box.innerHTML = savedSkus
+      .map(
+        (s) => `<span class="inline-flex items-center gap-1 rounded-full border border-[#DCD2C4] bg-white pl-2.5 pr-1 py-0.5 text-[11px] text-[#1F1B16]">
+          <button type="button" data-load-sku="${s.id}" class="font-medium hover:text-[#B84323] max-w-[160px] truncate">${s.name}</button>
+          <button type="button" data-del-sku="${s.id}" class="text-[#8E8275] hover:text-[#B84323] px-1" aria-label="Delete saved recipe">×</button>
+        </span>`
+      )
+      .join('');
+    box.querySelectorAll('[data-load-sku]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-load-sku');
+        const found = savedSkus.find((x) => x.id === id);
+        if (!found) return;
+        state = structuredClone(found.state);
+        highlightPreset('');
+        syncInputsFromState();
+        pushHistory();
+        renderAll();
+        showToast(`Loaded saved SKU: ${found.name}`);
+      });
+    });
+    box.querySelectorAll('[data-del-sku]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-del-sku');
+        savedSkus = savedSkus.filter((x) => x.id !== id);
+        persistSkus();
+        renderSavedSkus();
+      });
+    });
+  }
+  renderSavedSkus();
+  document.getElementById('btn-save-sku')?.addEventListener('click', () => {
+    const name = (state.productName || 'Untitled Recipe').trim();
+    const existingIdx = savedSkus.findIndex((x) => x.name.toLowerCase() === name.toLowerCase());
+    if (existingIdx >= 0) {
+      savedSkus[existingIdx] = { ...savedSkus[existingIdx], state: structuredClone(state), updatedAt: new Date().toISOString() };
+      persistSkus();
+      renderSavedSkus();
+      return showToast(`Updated saved SKU: ${name}`);
+    }
+    if (!isPro && savedSkus.length >= 2) {
+      showToast('Free plan saves up to 2 recipes — unlock Pro ($19.90 once) for unlimited SKUs.');
+      return openUnlockModal('sku_limit');
+    }
+    savedSkus.unshift({ id: 'sku_' + Date.now(), name, state: structuredClone(state), updatedAt: new Date().toISOString() });
+    persistSkus();
+    renderSavedSkus();
+    showToast(`Saved "${name}" to My Saved SKUs ✓`);
+  });
+
+  // Post-Checkout (?paid=1) Welcome Banner
+  if (params.get('paid') === '1' && !isPro) {
+    document.getElementById('paid-welcome-banner')?.classList.remove('hidden');
+  }
+  document.getElementById('btn-paid-quick-activate')?.addEventListener('click', () => {
+    const val = (document.getElementById('paid-quick-input') as HTMLInputElement | null)?.value || '';
+    if (!val.trim()) return showToast('Enter your purchase email or PL- unlock code first.');
+    verifyCode(val, false).then(() => {
+      if (isPro) document.getElementById('paid-welcome-banner')?.classList.add('hidden');
+    });
+  });
+
+  function safeSlug() {
+    return (state.productName || 'pantrylabel').toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 40) || 'label';
+  }
+
+  // Export handlers
+  document.getElementById('btn-dl-draft')?.addEventListener('click', async () => {
+    const out = getCurrentSvgOutput(!isPro);
+    await downloadPngFile(out.svg, out.width, out.height, `${safeSlug()}-${activeMode === 'sticker' ? 'sticker' : 'nutrition'}-draft.png`);
+    trackEvent('preview_download', activeMode === 'sticker' ? state.stickerSize : state.labelFormat);
+    showToast('Draft test-print PNG downloaded! Print at 100% scale to verify fit.');
+    if (!isPro) document.getElementById('post-draft-upsell')?.classList.remove('hidden');
+  });
+
+  document.getElementById('btn-dl-svg')?.addEventListener('click', () => {
+    if (!isPro) return openUnlockModal('svg_export');
+    const out = getCurrentSvgOutput(false);
+    downloadSvgFile(out.svg, `${safeSlug()}-${activeMode === 'sticker' ? 'sticker' : 'fda-nutrition'}.svg`);
+    trackEvent('print_download', 'pro_svg');
+    showToast('Clean vector SVG exported (ready for Canva / Illustrator / Sticker Mule).');
+  });
+
+  document.getElementById('btn-dl-thermal')?.addEventListener('click', async () => {
+    if (!isPro) return openUnlockModal('thermal_pdf');
+    const out = getCurrentSvgOutput(false);
+    await downloadSingleThermalPdf({
+      svgString: out.svg,
+      svgWidth: out.width,
+      svgHeight: out.height,
+      widthIn: out.widthIn,
+      heightIn: out.heightIn,
+      filename: `${safeSlug()}-thermal-${out.widthIn}x${out.heightIn}in.pdf`,
+    });
+    trackEvent('print_download', 'pro_thermal_pdf');
+    showToast(`300 DPI Thermal PDF (${out.widthIn}"×${out.heightIn}") exported!`);
+  });
+
+  document.getElementById('btn-dl-avery')?.addEventListener('click', async () => {
+    if (!isPro) return openUnlockModal('avery_pdf');
+    const tpl = ((document.getElementById('sel-avery') as HTMLSelectElement | null)?.value || 'avery-5163') as AveryTemplateId;
+    const cal = Boolean((document.getElementById('f-cal-border') as HTMLInputElement | null)?.checked);
+    const out = getCurrentSvgOutput(false);
+    await downloadAverySheetPdf({
+      template: tpl,
+      svgString: out.svg,
+      svgWidth: out.width,
+      svgHeight: out.height,
+      filename: `${safeSlug()}-${tpl}-sheet.pdf`,
+      calibrationBorders: cal,
+    });
+    trackEvent('print_download', `pro_${tpl}`);
+    showToast(`Multi-up ${tpl.toUpperCase()} US Letter PDF exported! Print at 100% Actual Size.`);
+  });
+
+  // Verify unlock code or email
+  async function verifyCode(raw: string, silent = false) {
+    const val = raw.trim();
+    if (!val) return;
+    const msgEl = document.getElementById('unlock-msg');
+    if (msgEl && !silent) msgEl.textContent = 'Verifying...';
+    try {
+      const payload = val.includes('@') ? { email: val } : { code: val };
+      const res = await fetch('/api/unlock', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (res.ok && data.ok && data.unlocked) {
+        isPro = true;
+        try { localStorage.setItem(PRO_KEY, '1'); } catch {}
+        unlockModal?.classList.add('hidden');
+        renderAll();
+        showToast('✓ PantryLabel Pro unlocked! You can reuse your code or email on any device anytime.');
+        trackEvent('unlock_success', 'studio');
+      } else if (msgEl && !silent) {
+        msgEl.className = 'text-xs text-[#963419] font-medium';
+        msgEl.textContent = data.error || 'Code or email not found. Check your receipt email.';
+      }
+    } catch {
+      if (msgEl && !silent) msgEl.textContent = 'Connection error. Please retry.';
+    }
+  }
+
+  document.getElementById('btn-verify-code')?.addEventListener('click', () => {
+    const inp = document.getElementById('input-unlock-code') as HTMLInputElement | null;
+    if (inp) verifyCode(inp.value);
+  });
+  document.getElementById('btn-resend-code')?.addEventListener('click', async () => {
+    const inp = document.getElementById('input-unlock-code') as HTMLInputElement | null;
+    const email = (inp?.value || '').trim();
+    const msgEl = document.getElementById('unlock-msg');
+    if (!email.includes('@')) {
+      if (msgEl) msgEl.textContent = 'Enter your purchase email above first, then click Resend.';
+      return;
+    }
+    const res = await fetch('/api/unlock/resend', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email }),
+    });
+    const d = await res.json().catch(() => ({}));
+    if (msgEl) {
+      msgEl.className = 'text-xs text-[#2F5D50] font-medium';
+      msgEl.textContent = d.ok ? 'Unlock email re-sent! Check your inbox.' : d.error || 'Could not resend.';
+    }
+  });
+
+  // Silent #unlock=CODE hash activation (immediately stripped from URL)
+  if (location.hash.startsWith('#unlock=')) {
+    const hashCode = decodeURIComponent(location.hash.slice('#unlock='.length));
+    history.replaceState(null, '', location.pathname + location.search);
+    if (hashCode) verifyCode(hashCode, true);
+  }
+
+  // Hydrate live checkout URL + active affiliates from /api/config
+  fetch('/api/config')
+    .then((r) => r.json())
+    .then((cfg) => {
+      checkoutUrl = cfg.checkoutUrl || '';
+      const linkBtn = document.getElementById('checkout-link-btn') as HTMLAnchorElement | null;
+      const uncfg = document.getElementById('checkout-unconfigured-msg');
+      if (checkoutUrl && linkBtn) {
+        linkBtn.href = checkoutUrl;
+        uncfg?.classList.add('hidden');
+      } else if (linkBtn) {
+        linkBtn.classList.add('opacity-50', 'pointer-events-none');
+        uncfg?.classList.remove('hidden');
+      }
+      const affs = Array.isArray(cfg.affiliates) ? cfg.affiliates.filter((a: any) => a.enabled && a.slug) : [];
+      if (affs.length > 0) {
+        const box = document.getElementById('studio-affiliates');
+        const list = document.getElementById('studio-affiliates-list');
+        if (box && list) {
+          box.classList.remove('hidden');
+          list.innerHTML = affs
+            .slice(0, 3)
+            .map(
+              (a: any) => `<a href="${'/api/go?p=' + encodeURIComponent(a.slug)}" target="_blank" rel="sponsored nofollow noopener" class="flex items-center justify-between rounded-lg border border-[#EAE2D7] bg-[#FBF8F3] px-3 py-2 text-[11px] hover:border-[#B84323]/40">
+                <div><strong class="text-[#1F1B16]">${a.name}</strong><span class="block text-[10px] text-[#7A6F64]">${a.desc || ''}</span></div>
+                <span class="font-bold text-[#B84323] shrink-0 ml-2">View ↗</span>
+              </a>`
+            )
+            .join('');
+        }
+      }
+    })
+    .catch(() => {});
+
+  // Mobile [Edit | Preview] Switcher
+  const paneEdit = document.getElementById('pane-edit');
+  const panePreview = document.getElementById('pane-preview');
+  const mobEdit = document.getElementById('mob-tab-edit');
+  const mobPrev = document.getElementById('mob-tab-preview');
+  function setMobilePane(which: 'edit' | 'preview') {
+    if (window.innerWidth >= 1024) return;
+    paneEdit?.classList.toggle('hidden', which !== 'edit');
+    panePreview?.classList.toggle('hidden', which !== 'preview');
+    if (mobEdit && mobPrev) {
+      mobEdit.className = which === 'edit' ? 'cursor-pointer rounded-full bg-[#3A332C] px-3 py-1.5 text-xs font-bold text-white whitespace-nowrap' : 'cursor-pointer rounded-full px-3 py-1.5 text-xs font-bold text-[#E5DDD2] whitespace-nowrap';
+      mobPrev.className = which === 'preview' ? 'cursor-pointer rounded-full bg-[#3A332C] px-3 py-1.5 text-xs font-bold text-white whitespace-nowrap' : 'cursor-pointer rounded-full px-3 py-1.5 text-xs font-bold text-[#E5DDD2] whitespace-nowrap';
+    }
+  }
+  mobEdit?.addEventListener('click', () => setMobilePane('edit'));
+  mobPrev?.addEventListener('click', () => setMobilePane('preview'));
+
+  syncInputsFromState();
+  updateUndoButtons();
+  renderAll();
+</script>

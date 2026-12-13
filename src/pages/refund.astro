@@ -1,0 +1,42 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+const effectiveDate = 'December 1, 2026';
+---
+
+<BaseLayout
+  title={`Refund & Cancellation Policy | ${SITE.name}`}
+  description={`Clear refund and cancellation policy for one-time ${SITE.priceDisplay} ${SITE.productName} purchases on ${SITE.name}.`}
+>
+  <article class="mx-auto max-w-3xl px-4 py-12 sm:px-6 space-y-6 text-sm leading-relaxed text-[#463F38]">
+    <header class="border-b border-[#E5DDD2] pb-6 space-y-2">
+      <p class="text-xs font-semibold uppercase tracking-wider text-[#2F5D50]">Customer Protection</p>
+      <h1 class="font-editorial text-3xl font-bold text-[#1F1B16]">Refund &amp; Cancellation Policy</h1>
+      <p class="text-xs text-[#5C544B]">Effective Date: {effectiveDate} · Applies to {SITE.name} ({SITE.domain})</p>
+    </header>
+
+    <section class="space-y-2.5">
+      <h2 class="font-editorial text-xl font-bold text-[#1F1B16]">1. 14-Day Satisfaction Guarantee (Up to 30 Days on Pro Unlocks)</h2>
+      <p>
+        We encourage every baker and cottage food maker to build their recipe, verify compliance checks, and download a free watermarked test-print PNG before upgrading to <strong>{SITE.productName} ({SITE.priceDisplay} one-time)</strong>. If a one-time purchase or exported Avery/thermal label sheet does not meet your kitchen or printing needs, you may request a full 100% refund within our standard <strong>14 calendar day</strong> satisfaction window (extended up to 30 calendar days on PantryLabel Pro lifetime unlocks).
+      </p>
+    </section>
+
+    <section class="pl-card p-5 bg-[#FBF8F3] space-y-2.5">
+      <h2 class="font-editorial text-xl font-bold text-[#1F1B16]">2. How to Request a Refund</h2>
+      <ol class="list-decimal pl-5 space-y-1.5 text-[#5C544B]">
+        <li>Email <a href={`mailto:${SITE.email}`} class="font-semibold text-[#B84323] underline">{SITE.email}</a> with the subject line <em>"Refund Request"</em>.</li>
+        <li>Include your <strong>Order ID</strong> or the <strong>email address</strong> used at checkout (and optionally a brief note on any label size or alignment issue so we can assist).</li>
+        <li>We review and approve eligible requests within 1–2 business days and issue the refund back to your original payment method within <strong>3–5 business days</strong> (bank posting times vary by card issuer).</li>
+      </ol>
+    </section>
+
+    <section class="space-y-2.5">
+      <h2 class="font-editorial text-xl font-bold text-[#1F1B16]">3. Cancellation &amp; No Recurring Billing</h2>
+      <p>
+        {SITE.name} charges a single one-time fee of {SITE.priceDisplay}—there are no subscriptions, trials that convert to paid plans, or automatic renewals. You never need to cancel a recurring charge and will never be billed again automatically. Upon refund completion, the corresponding unlock code is revoked; for full contract terms, see our{' '}
+        <a href="/terms/" class="font-semibold text-[#B84323] underline">Terms of Service</a>.
+      </p>
+    </section>
+  </article>
+</BaseLayout>

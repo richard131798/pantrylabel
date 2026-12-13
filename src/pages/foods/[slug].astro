@@ -1,0 +1,350 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../config/site';
+import {
+  STATE_FOOD_COMBOS,
+  FOOD_CATEGORIES,
+  TOP_10_STATE_SLUGS,
+  type StateFoodCombo,
+} from '../../data/stateFoodCombos';
+
+export function getStaticPaths() {
+  return STATE_FOOD_COMBOS.map((combo) => ({
+    params: { slug: combo.slug },
+    props: { combo },
+  }));
+}
+
+interface Props {
+  combo: StateFoodCombo;
+}
+
+const { combo } = Astro.props;
+const { state, food, extra, comboNotes } = combo;
+
+const otherFoodsInState = FOOD_CATEGORIES.filter((f) => f.slug !== food.slug);
+const stateIdx = TOP_10_STATE_SLUGS.indexOf(combo.stateSlug);
+const siblingStateSlugs = [
+  TOP_10_STATE_SLUGS[(stateIdx + 1) % TOP_10_STATE_SLUGS.length],
+  TOP_10_STATE_SLUGS[(stateIdx + 2) % TOP_10_STATE_SLUGS.length],
+  TOP_10_STATE_SLUGS[(stateIdx + 3) % TOP_10_STATE_SLUGS.length],
+];
+const siblingCombos = siblingStateSlugs
+  .map((stSlug) => STATE_FOOD_COMBOS.find((c) => c.stateSlug === stSlug && c.foodSlug === combo.foodSlug))
+  .filter(Boolean) as StateFoodCombo[];
+
+const articleLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: combo.h1,
+  description: combo.seoDescription,
+  datePublished: '2026-02-01',
+  dateModified: '2026-12-01',
+  author: { '@type': 'Organization', name: SITE.name },
+  publisher: { '@type': 'Organization', name: SITE.name },
+  mainEntityOfPage: `${SITE.url}/foods/${combo.slug}/`,
+};
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'State × Food Label Guides', item: `${SITE.url}/foods/` },
+    { '@type': 'ListItem', position: 3, name: `${state.name} ${food.shortName} Labels`, item: `${SITE.url}/foods/${combo.slug}/` },
+  ],
+};
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: combo.faqs.map((item) => ({
+    '@type': 'Question',
+    name: item.q,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: item.a,
+    },
+  })),
+};
+
+const cleanOnline = state.allowsOnline.replace(/\s*—\s*/g, ': ');
+const cleanWholesale = state.allowsWholesale.replace(/\s*—\s*/g, ': ');
+---
+
+<BaseLayout
+  title={combo.seoTitle}
+  description={combo.seoDescription}
+  jsonLd={[articleLd, breadcrumbLd, faqLd]}
+>
+  <!-- Above-the-Fold Hero & Quick-Start CTA -->
+  <section class="border-b border-[#E5DDD2] bg-white py-9">
+    <div class="mx-auto max-w-4xl px-4 sm:px-6">
+      <nav aria-label="Breadcrumb" class="text-xs text-[#7A6F64] mb-3">
+        <a href="/" class="hover:text-[#1F1B16]">Home</a> /
+        <a href="/foods/" class="hover:text-[#1F1B16]">State × Food Guides</a> /
+        <a href={`/states/${state.slug}/`} class="hover:text-[#1F1B16]">{state.name}</a> /
+        <span class="text-[#1F1B16] font-semibold">{food.shortName}</span>
+      </nav>
+
+      <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
+        <span class="rounded bg-[#F2F7F5] px-2.5 py-0.5 text-[#2F5D50]">{state.abbr} · {state.salesCap.split('(')[0].trim()}</span>
+        <span class="rounded bg-[#FDF1EC] px-2.5 py-0.5 text-[#B84323]">{food.badge}</span>
+        <span class="text-[#7A6F64]">Regulator: {state.agencyName}</span>
+      </div>
+
+      <h1 class="mt-2.5 font-editorial text-3xl sm:text-4xl font-bold text-[#1F1B16] leading-tight">
+        {combo.h1}
+      </h1>
+      <p class="mt-3 text-sm sm:text-base leading-relaxed text-[#5C544B]">
+        {comboNotes.eligibilitySummary} {comboNotes.localRuleHighlight}
+      </p>
+
+      <!-- Above-the-Fold Quick-Start CTA Strip -->
+      <div class="mt-5 rounded-xl border-2 border-[#1F1B16] bg-[#FBF8F3] p-4 sm:p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-bold uppercase tracking-wider text-[#5C544B]">
+          <span>Required {state.name} Disclaimer ({extra.disclaimerFormatRule})</span>
+          <button
+            type="button"
+            id="btn-copy-state-disclaimer"
+            data-copy={state.disclaimerText}
+            class="rounded border border-[#DCD2C4] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#1F1B16] hover:border-[#B84323]"
+          >
+            Copy Disclaimer
+          </button>
+        </div>
+        <p class="font-mono text-sm font-bold text-[#1F1B16] leading-relaxed">
+          “{state.disclaimerText}”
+        </p>
+        <div class="flex flex-wrap items-center gap-3 pt-1">
+          <a href={combo.studioHref} class="pl-btn-primary rounded-lg px-4 py-2.5 text-xs sm:text-sm font-bold inline-flex items-center gap-1.5">
+            <span>Open {state.name} {food.shortName} Label in Studio</span><span aria-hidden="true">→</span>
+          </a>
+          <a href={`/states/${state.slug}/`} class="rounded-lg border border-[#DCD2C4] bg-white px-3.5 py-2 text-xs font-semibold text-[#1F1B16] hover:border-[#B84323]">
+            Full {state.name} State Guide →
+          </a>
+          <a href="/2026-cottage-food-laws-index/" class="text-xs font-semibold text-[#2F5D50] underline hover:text-[#1F1B16]">
+            2026 50-State Index →
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Compliance Content -->
+  <article class="mx-auto max-w-4xl px-4 py-10 sm:px-6 space-y-8">
+    <!-- State x Food Compliance Matrix Table -->
+    <section class="pl-card overflow-hidden">
+      <div class="border-b border-[#EFE8DE] bg-[#FBF8F3] px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
+        <h2 class="font-editorial text-lg font-bold text-[#1F1B16]">
+          {state.name} × {food.name} Statutory &amp; Print Specs (2026)
+        </h2>
+        <span class="text-[11px] font-semibold text-[#7A6F64]">{state.programName}</span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs sm:text-sm border-collapse">
+          <tbody class="divide-y divide-[#EFE8DE]">
+            <tr>
+              <th class="w-1/3 px-5 py-3 font-semibold text-[#5C544B] bg-[#FBF8F3]/60">Governing Statute</th>
+              <td class="px-5 py-3 text-[#1F1B16] font-medium">{state.programName} ({state.agencyName})</td>
+            </tr>
+            <tr>
+              <th class="px-5 py-3 font-semibold text-[#5C544B] bg-[#FBF8F3]/60">2026 Annual Sales Cap</th>
+              <td class="px-5 py-3 font-bold text-[#2F5D50]">{state.salesCap}</td>
+            </tr>
+            <tr>
+              <th class="px-5 py-3 font-semibold text-[#5C544B] bg-[#FBF8F3]/60">Permit &amp; Inspection</th>
+              <td class="px-5 py-3 text-[#1F1B16]">{state.permitRequired}</td>
+            </tr>
+            <tr>
+              <th class="px-5 py-3 font-semibold text-[#5C544B] bg-[#FBF8F3]/60">Online &amp; Shipping</th>
+              <td class="px-5 py-3 text-[#1F1B16]">{cleanOnline}</td>
+            </tr>
+            <tr>
+              <th class="px-5 py-3 font-semibold text-[#5C544B] bg-[#FBF8F3]/60">Wholesale / Retail</th>
+              <td class="px-5 py-3 text-[#1F1B16]">{cleanWholesale}</td>
+            </tr>
+            <tr>
+              <th class="px-5 py-3 font-semibold text-[#5C544B] bg-[#FBF8F3]/60">FDA Rules &amp; RACC Serving</th>
+              <td class="px-5 py-3 text-[#1F1B16]">{food.fdaCitation} · Serving: {food.raccServing}</td>
+            </tr>
+            <tr>
+              <th class="px-5 py-3 font-semibold text-[#5C544B] bg-[#FBF8F3]/60">Moisture / pH Control</th>
+              <td class="px-5 py-3 text-[#1F1B16]">{food.moistureOrPhSpec}</td>
+            </tr>
+            <tr>
+              <th class="px-5 py-3 font-semibold text-[#5C544B] bg-[#FBF8F3]/60">Key Big 9 Allergens</th>
+              <td class="px-5 py-3 text-[#1F1B16] font-medium">{food.primaryAllergens}</td>
+            </tr>
+            <tr>
+              <th class="px-5 py-3 font-semibold text-[#5C544B] bg-[#FBF8F3]/60">Avery Sheet Stock</th>
+              <td class="px-5 py-3 text-[#1F1B16]">{food.stockRecommendation}</td>
+            </tr>
+            <tr>
+              <th class="px-5 py-3 font-semibold text-[#5C544B] bg-[#FBF8F3]/60">Thermal Roll Stock</th>
+              <td class="px-5 py-3 text-[#1F1B16]">{food.thermalRecommendation}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Copyable Sample Label Block -->
+    <section class="pl-card p-6 space-y-3 bg-white">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="font-editorial text-xl font-bold text-[#1F1B16]">
+            Copyable {state.name} {food.shortName} Sample Label Block
+          </h2>
+          <p class="text-xs text-[#6E6459] mt-0.5">
+            Swap in your exact batch weights, address or state ID, and click Load in Studio to render a 300 DPI print sheet.
+          </p>
+        </div>
+        <button
+          type="button"
+          id="btn-copy-sample-label"
+          data-copy={combo.sampleLabelBlock}
+          class="rounded-lg border border-[#DCD2C4] bg-[#FBF8F3] px-3 py-1.5 text-xs font-bold text-[#1F1B16] hover:border-[#B84323] hover:text-[#B84323]"
+        >
+          Copy Full Label Text
+        </button>
+      </div>
+      <pre class="overflow-x-auto whitespace-pre-wrap rounded-xl border border-[#E5DDD2] bg-[#FBF8F3] p-4 font-mono text-xs leading-relaxed text-[#1F1B16]">{combo.sampleLabelBlock}</pre>
+      <p class="text-xs text-[#5C544B] leading-relaxed">
+        <strong>{state.abbr} Address &amp; Format Note:</strong> {extra.extraLabelLine}
+      </p>
+    </section>
+
+    <!-- FDA 21 CFR 101 Deep Dive tailored to State + Food -->
+    <section class="pl-card p-6 space-y-4 text-sm leading-relaxed text-[#5C544B]">
+      <h2 class="font-editorial text-xl font-bold text-[#1F1B16]">
+        FDA 21 CFR 101 Ingredient, Allergen &amp; Packaging Rules for {state.name} {food.name}
+      </h2>
+
+      <div>
+        <h3 class="font-bold text-[#1F1B16] text-sm">1. Descending Ingredients &amp; Compound Sub-Ingredients</h3>
+        <p class="mt-1">{food.ingredientDeepDive}</p>
+      </div>
+
+      <div>
+        <h3 class="font-bold text-[#1F1B16] text-sm">2. Big 9 Allergen Disclosure (FALCPA + FASTER Act Sesame)</h3>
+        <p class="mt-1">{food.allergenDeepDive}</p>
+      </div>
+
+      <div>
+        <h3 class="font-bold text-[#1F1B16] text-sm">3. Label Stock, Moisture Control &amp; 300 DPI Print Specs</h3>
+        <p class="mt-1">{food.packagingChallenge} {food.packagingDeepDive}</p>
+      </div>
+
+      <div class="rounded-xl border border-[#963419]/25 bg-[#FDF1EC]/70 p-4 text-xs sm:text-sm text-[#5C2314]">
+        <strong class="block text-[#963419]">Top {state.name} Inspector Rejection Trap for {food.shortName}</strong>
+        <p class="mt-1 leading-relaxed">{comboNotes.commonRejectionTrap}</p>
+      </div>
+
+      <div class="rounded-xl border border-[#2F5D50]/25 bg-[#F2F7F5]/70 p-4 text-xs sm:text-sm text-[#23473D]">
+        <strong class="block text-[#1F1B16]">{state.name} Sales Channels &amp; Scaling Note</strong>
+        <p class="mt-1 leading-relaxed">{comboNotes.channelNote}</p>
+      </div>
+    </section>
+
+    <!-- Pre-Print Compliance Checklist -->
+    <section class="pl-card p-6 bg-white space-y-3">
+      <h2 class="font-editorial text-xl font-bold text-[#1F1B16]">
+        6-Point Pre-Print Checklist: {state.name} {food.shortName}
+      </h2>
+      <p class="text-xs sm:text-sm text-[#5C544B]">
+        Verify every line below before printing a 100-label Avery sheet batch or 300 DPI thermal roll for {state.name} markets:
+      </p>
+      <ul class="space-y-2.5 text-sm text-[#1F1B16]">
+        {combo.checklist.map((item) => (
+          <li class="flex items-start gap-2.5 rounded-lg border border-[#EFE8DE] bg-[#FBF8F3] px-3.5 py-2.5">
+            <span class="mt-0.5 text-[#2F5D50] font-bold">✓</span>
+            <span class="leading-relaxed text-[#3E3730]">{item}</span>
+          </li>
+        ))}
+      </ul>
+      <div class="pt-2 flex flex-wrap items-center gap-3">
+        <a href={combo.studioHref} class="pl-btn-primary rounded-lg px-4 py-2.5 text-xs sm:text-sm font-bold">
+          Generate {state.abbr} {food.shortName} PDF in Studio →
+        </a>
+        <a href={food.templateHref} class="text-xs font-semibold text-[#2F5D50] underline hover:text-[#1F1B16]">
+          View National {food.shortName} Template →
+        </a>
+        <a href="/exemption-checker/" class="text-xs font-semibold text-[#5C544B] underline hover:text-[#B84323]">
+          Check FDA Nutrition Facts Exemption →
+        </a>
+      </div>
+    </section>
+
+    <!-- 4 Unique State + Food FAQs -->
+    <section class="space-y-3">
+      <h2 class="font-editorial text-xl font-bold text-[#1F1B16]">
+        {state.name} {food.shortName} Labeling FAQs (2026)
+      </h2>
+      {combo.faqs.map((faq) => (
+        <div class="pl-card p-5">
+          <h3 class="font-semibold text-sm text-[#1F1B16]">{faq.q}</h3>
+          <p class="mt-2 text-sm leading-relaxed text-[#5C544B]">{faq.a}</p>
+        </div>
+      ))}
+    </section>
+
+    <!-- Internal Linking Mesh: Same State Other Foods + Same Food Other States -->
+    <section class="pt-4 border-t border-[#E5DDD2] space-y-5">
+      <div>
+        <h2 class="font-editorial text-lg font-bold text-[#1F1B16] mb-3">
+          More {state.name} Cottage Food Label Guides
+        </h2>
+        <div class="grid gap-3 sm:grid-cols-3">
+          {otherFoodsInState.map((other) => (
+            <a href={`/foods/${state.slug}-${other.slug}-label/`} class="pl-card p-4 hover:border-[#B84323] transition">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-[#B84323]">{state.abbr} · {other.shortName}</div>
+              <div class="mt-1 font-bold text-sm text-[#1F1B16]">{state.name} {other.name} Labels →</div>
+            </a>
+          ))}
+          <a href={`/states/${state.slug}/`} class="pl-card p-4 hover:border-[#2F5D50] transition bg-[#F2F7F5]/50">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-[#2F5D50]">Complete State Statute</div>
+            <div class="mt-1 font-bold text-sm text-[#1F1B16]">All {state.name} Cottage Laws →</div>
+          </a>
+        </div>
+      </div>
+
+      <div>
+        <h2 class="font-editorial text-lg font-bold text-[#1F1B16] mb-3">
+          Compare {food.name} Label Rules in Other Top States
+        </h2>
+        <div class="grid gap-3 sm:grid-cols-3">
+          {siblingCombos.map((sib) => (
+            <a href={`/foods/${sib.slug}/`} class="pl-card p-4 hover:border-[#B84323] transition">
+              <div class="font-bold text-sm text-[#1F1B16]">{sib.state.name} ({sib.state.abbr}) {food.shortName}</div>
+              <div class="mt-1 text-xs text-[#2F5D50] font-semibold">{sib.state.salesCap.split('(')[0].trim()}</div>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  </article>
+</BaseLayout>
+
+<script is:inline>
+  (function () {
+    function bindCopy(id, doneLabel) {
+      var btn = document.getElementById(id);
+      if (!btn) return;
+      var orig = btn.textContent;
+      btn.addEventListener('click', function () {
+        var txt = btn.getAttribute('data-copy') || '';
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText(txt).then(function () {
+            btn.textContent = doneLabel;
+            setTimeout(function () {
+              btn.textContent = orig;
+            }, 1800);
+          });
+        }
+      });
+    }
+    bindCopy('btn-copy-state-disclaimer', 'Copied!');
+    bindCopy('btn-copy-sample-label', 'Copied Label!');
+  })();
+</script>

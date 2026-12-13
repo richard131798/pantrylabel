@@ -1,0 +1,123 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+const effectiveDate = 'December 1, 2026';
+---
+
+<BaseLayout
+  title={`Privacy Policy | ${SITE.name}`}
+  description={`Privacy Policy for ${SITE.name}: zero-upload local recipes, retention periods, GA4 and Microsoft Clarity disclosures, and user data rights.`}
+>
+  <article class="mx-auto max-w-3xl px-4 py-12 sm:px-6 space-y-8 text-sm leading-relaxed text-[#463F38]">
+    <header class="border-b border-[#E5DDD2] pb-6 space-y-2">
+      <p class="text-xs font-semibold uppercase tracking-wider text-[#2F5D50]">Privacy &amp; Data Protection</p>
+      <h1 class="font-editorial text-3xl font-bold text-[#1F1B16]">Privacy Policy</h1>
+      <p class="text-xs text-[#5C544B]">Effective Date: {effectiveDate} · Applies to {SITE.name} ({SITE.domain})</p>
+    </header>
+
+    <section class="space-y-3">
+      <h2 class="font-editorial text-xl font-bold text-[#1F1B16]">1. Overview &amp; Controller Information</h2>
+      <p>
+        {SITE.name} (<strong>{SITE.domain}</strong>) respects your proprietary recipes and minimizes personal data collection. All ingredient lookups, FDA rounding math, allergen checks, recipe costing, SVG rendering, and 300 DPI PDF generation run locally inside your web browser. This Privacy Policy explains what data we collect, why we use it, how long we retain it, which third-party services and analytics scripts operate on our site, and how you can exercise your data rights.
+      </p>
+      <p>
+        For all privacy inquiries or data requests, contact us at{' '}
+        <a href={`mailto:${SITE.email}`} class="font-semibold text-[#B84323] underline">{SITE.email}</a>.
+      </p>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="font-editorial text-xl font-bold text-[#1F1B16]">2. Scope of Data Collection &amp; Purposes of Use</h2>
+      <ul class="list-disc pl-5 space-y-2">
+        <li>
+          <strong>Local Browser Recipes &amp; Label Drafts (Not Uploaded):</strong> Proprietary recipes, custom supplier ingredients, unit costs, business addresses, and label layouts are stored solely in your browser's local storage (<code>localStorage</code>) and exported locally when you click <strong>Save JSON</strong>. We never upload or store your recipes on our remote servers.
+        </li>
+        <li>
+          <strong>Order &amp; Fulfillment Information:</strong> When you purchase {SITE.productName}, we receive your buyer email address, order identifier, payment status, payment provider reference, and unlock code from our payment processor. <em>Purpose:</em> fulfilling clean export access, delivering receipts and license unlock codes, preventing fraud, and handling refund or re-verification requests.
+        </li>
+        <li>
+          <strong>Operational Telemetry &amp; Usage Analytics:</strong> We collect non-sensitive interaction events (such as page views, label format selections, export/checkout clicks, outbound affiliate clicks marked <code>rel="sponsored nofollow"</code>, referrer URLs, browser/device type, and client-side error reports). <em>Purpose:</em> measuring site reliability, diagnosing bugs, understanding which Avery/thermal sizes bakers need, and improving page performance.
+        </li>
+        <li>
+          <strong>Customer Support Correspondence:</strong> When you email{' '}
+          <a href={`mailto:${SITE.email}`} class="font-semibold text-[#B84323] underline">{SITE.email}</a>, we collect your email address and message content strictly to answer questions, troubleshoot label exports, or process refunds.
+        </li>
+      </ul>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="font-editorial text-xl font-bold text-[#1F1B16]">3. Data Storage &amp; Retention Periods</h2>
+      <ul class="list-disc pl-5 space-y-2">
+        <li>
+          <strong>Local Browser Storage:</strong> Saved recipes, custom ingredients, and unlock status remain on your own device until you clear your browser storage or reset the studio.
+        </li>
+        <li>
+          <strong>Order &amp; Transaction Records:</strong> Stored on encrypted Cloudflare D1 infrastructure and retained for up to <strong>7 years</strong> from the transaction date to satisfy tax, accounting, anti-fraud, chargeback defense, and lifetime license lookup obligations.
+        </li>
+        <li>
+          <strong>Operational Event &amp; Error Logs:</strong> Raw first-party event logs are retained for up to <strong>180 days</strong>, after which only aggregated, non-identifying traffic metrics are kept.
+        </li>
+        <li>
+          <strong>Analytics Platform Retention:</strong> Data collected by Google Analytics (GA4) and Microsoft Clarity is retained according to their configured retention schedules (up to <strong>14 months</strong> for GA4 user/event data and up to <strong>30 days</strong> for Clarity session recordings / <strong>13 months</strong> for aggregated heatmaps).
+        </li>
+        <li>
+          <strong>Support Emails:</strong> Retained for up to <strong>24 months</strong> after resolution unless you request earlier deletion.
+        </li>
+      </ul>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="font-editorial text-xl font-bold text-[#1F1B16]">4. Third-Party Sharing &amp; Analytics Scripts Disclosure</h2>
+      <p>
+        We <strong>do not sell or rent</strong> your personal data to third parties. We share minimal necessary information only with the following vetted infrastructure, payment, email, and analytics providers:
+      </p>
+      <ul class="list-disc pl-5 space-y-2">
+        <li>
+          <strong>Google Analytics (GA4):</strong> This website loads Google Analytics (<code>googletagmanager.com</code> / <code>google-analytics.com</code>) to measure page views, traffic sources, device categories, and aggregated site engagement using cookies and browser telemetry. Google processes this data under Google's Privacy Policy; you can opt out at any time using the Google Analytics Opt-out Browser Add-on or browser cookie settings.
+        </li>
+        <li>
+          <strong>Microsoft Clarity:</strong> This website loads Microsoft Clarity (<code>clarity.ms</code>) to analyze anonymized user interactions, scroll depth, heatmaps, and session replays so we can fix UI bugs and usability friction. Clarity masks sensitive form inputs by default and processes behavioral telemetry under the Microsoft Privacy Statement.
+        </li>
+        <li>
+          <strong>Payment Processors:</strong> Checkout and card/wallet payments are processed directly by our authorized payment partners (such as Waffo / Creem / Payhip) under PCI-DSS security standards. {SITE.name} never receives or stores your full credit card number, CVV, or banking credentials.
+        </li>
+        <li>
+          <strong>Cloudflare &amp; Resend:</strong> We use Cloudflare for global edge hosting, DDoS protection, and database storage, and Resend solely to deliver transactional purchase confirmation and unlock-code recovery emails.
+        </li>
+      </ul>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="font-editorial text-xl font-bold text-[#1F1B16]">5. Cookies &amp; Browser Controls</h2>
+      <p>
+        {SITE.name} uses essential browser storage (<code>localStorage</code> / <code>sessionStorage</code>) to preserve your recipes and paid unlock state, together with analytics cookies placed by Google Analytics and Microsoft Clarity. You can block or delete cookies at any time via your browser preferences, use private browsing mode, or enable tracking-protection extensions without losing access to core local label editing.
+      </p>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="font-editorial text-xl font-bold text-[#1F1B16]">6. User Data Rights &amp; How to Exercise Them</h2>
+      <p>
+        Depending on your jurisdiction (including the EEA/UK under GDPR, California under CCPA/CPRA, and other applicable privacy laws), you have the right to:
+      </p>
+      <ul class="list-disc pl-5 space-y-1.5">
+        <li><strong>Access:</strong> Request confirmation of whether we hold personal data about you and receive a copy of that data.</li>
+        <li><strong>Correction (Rectification):</strong> Request correction of inaccurate contact or order email information.</li>
+        <li><strong>Deletion (Erasure):</strong> Request deletion of your personal data, subject to mandatory statutory tax and anti-fraud record-keeping exceptions.</li>
+        <li><strong>Data Portability:</strong> Receive order-related personal data you provided to us in a structured, machine-readable format.</li>
+        <li><strong>Restriction &amp; Opt-Out:</strong> Object to or restrict non-essential analytics processing (including opting out of Google Analytics and Microsoft Clarity via browser controls or opt-out tools).</li>
+        <li><strong>Non-Discrimination:</strong> Exercise any privacy right without denial of service or discriminatory pricing.</li>
+      </ul>
+      <p>
+        <strong>How to Exercise Your Rights:</strong> Send an email to{' '}
+        <a href={`mailto:${SITE.email}`} class="font-semibold text-[#B84323] underline">{SITE.email}</a> with the subject line <em>"Privacy Data Request"</em> specifying the right you wish to exercise and the email address associated with your order or inquiry. To protect your security, we will verify your identity via email confirmation before fulfilling the request and will respond within <strong>14–30 calendar days</strong> at no cost.
+      </p>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="font-editorial text-xl font-bold text-[#1F1B16]">7. Children's Privacy &amp; Policy Updates</h2>
+      <p>
+        {SITE.name} is intended for cottage food operators, bakers, and adult small-business makers and is not directed at children under 13 (or 16 in the EEA). We do not knowingly collect personal information from children. We may revise this Privacy Policy as our tools or legal obligations evolve; material updates will be reflected by the effective date at the top of this page.
+      </p>
+    </section>
+  </article>
+</BaseLayout>

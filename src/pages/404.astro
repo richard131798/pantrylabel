@@ -1,0 +1,33 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Page Not Found (404) | PantryLabel" noindex={true}>
+  <section class="mx-auto max-w-2xl px-4 py-20 text-center space-y-5">
+    <div class="inline-flex rounded-full bg-[#FDF1EC] px-3 py-1 text-xs font-bold text-[#B84323]">404 • Label Not Found</div>
+    <h1 class="font-editorial text-3xl sm:text-4xl font-bold text-[#1F1B16]">We couldn’t find that page.</h1>
+    <p class="text-sm text-[#5C544B]">
+      Head back to the Label Studio, browse all 50-state cottage food disclaimers, or check whether your food business qualifies for the FDA small business exemption.
+    </p>
+    <div class="flex flex-wrap justify-center gap-3 pt-2">
+      <a href="/studio/" class="pl-btn-primary rounded-xl px-5 py-2.5 text-sm font-bold">Open Label Studio →</a>
+      <a href="/states/" class="rounded-xl border border-[#DCD2C4] bg-white px-5 py-2.5 text-sm font-semibold text-[#1F1B16] hover:border-[#B84323]">50-State Cottage Laws</a>
+      <a href="/guides/" class="rounded-xl border border-[#DCD2C4] bg-white px-5 py-2.5 text-sm font-semibold text-[#1F1B16] hover:border-[#B84323]">Guides</a>
+    </div>
+  </section>
+</BaseLayout>
+
+<script is:inline>
+  (function () {
+    var p = location.pathname || '';
+    if (/\.(php|env|asp|aspx|jsp|cgi|sql|bak|zip|tar|gz)$|\/(wp-|xmlrpc|phpmyadmin|\.git|\.well-known\/security)/i.test(p)) return;
+    if (sessionStorage.getItem('mf_404_sent_' + p)) return;
+    sessionStorage.setItem('mf_404_sent_' + p, '1');
+    fetch('/api/track', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      keepalive: true,
+      body: JSON.stringify({ type: 'not_found', path: p.slice(0, 140), referrer: (window.__mfAttr || document.referrer || '').slice(0, 140) }),
+    }).catch(function () {});
+  })();
+</script>

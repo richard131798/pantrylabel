@@ -1,0 +1,50 @@
+# PantryLabel
+
+> FDA 2020 Nutrition Facts & 50-State Cottage Food Label Studio ($19.90 One-Time, Zero Monthly Subscription)
+
+PantryLabel is a 100% browser-local label studio for U.S. cottage bakers, farmers market vendors, jam and hot sauce kitchens, honey apiaries, and small-batch CPG food brands. All calculations run locally in the browser using public-domain USDA FoodData Central values (150+ specialty baking/pantry ingredients) and official FDA 21 CFR 101.9 rounding rules, with zero cloud recipe upload.
+
+## Core Tools & Micro-Calculators
+- Home: https://pantrylabel.com/
+- Dual-Mode FDA Nutrition, 50-State Cottage Sticker & Combo Label Studio: https://pantrylabel.com/studio/
+- 50-State Cottage Food Label Laws & Verbatim Disclaimers Directory: https://pantrylabel.com/states/
+- 2026 50-State Cottage Food Laws & Labeling Index (Canonical Sortable Master Table): https://pantrylabel.com/2026-cottage-food-laws-index/
+- Top 30 State × Food Cottage Label Guides (10 States × Sourdough, Jam & Cookies/Brownies): https://pantrylabel.com/foods/
+- FDA Small Business Nutrition Labeling Exemption Checker (21 CFR 101.9(j)(18)): https://pantrylabel.com/exemption-checker/
+- FDA Dual Net Weight Converter (oz / lb / g / fl oz / mL & 21 CFR 101.7 PDP font height): https://pantrylabel.com/tools/net-weight-converter/
+- FDA Descending Ingredient List Sorter & Big-9 Allergen Detector (incl. Sesame): https://pantrylabel.com/tools/ingredient-list-sorter/
+- FDA RACC Serving Size Lookup Table (21 CFR 101.12 Reference Amounts): https://pantrylabel.com/tools/fda-serving-size-lookup/
+
+## Software Comparisons & Alternatives
+- Full Comparison (PantryLabel vs ReciPal, Food Label Maker, MenuSano & Canva): https://pantrylabel.com/compare/
+- ReciPal Alternative ($19.90 Once vs $59/mo & 60-Day Edit Lockout): https://pantrylabel.com/alternatives/recipal-alternative/
+- Food Label Maker Alternative ($19.90 Once vs $49–$59/mo): https://pantrylabel.com/alternatives/food-label-maker-alternative/
+- MenuSano Alternative for Small-Batch Kitchens & Bakers: https://pantrylabel.com/alternatives/menusano-alternative/
+
+## Category Label Templates (Avery 5163 / 5164 / 22822 / 22807 & Thermal 4x6)
+- Cookie Bag & Box Label Template: https://pantrylabel.com/templates/cookie-label-template/
+- Jam & Jelly Jar Label Template (2" Round Lid & 8oz Wrap): https://pantrylabel.com/templates/jam-jar-label-template/
+- Sourdough Bread Label Template (Starter Sub-Ingredients & Sesame): https://pantrylabel.com/templates/sourdough-bread-label/
+- Hot Sauce Nutrition Label Template (5oz Woozy Bottle Tabular): https://pantrylabel.com/templates/hot-sauce-nutrition-label/
+- Granola Bag Label Template (Tree-Nut Species & 4x6 Combo): https://pantrylabel.com/templates/granola-bag-label/
+- Raw & Hot Honey Jar Label Requirements (Net Wt vs fl oz): https://pantrylabel.com/templates/honey-label-requirements/
+
+## Key Pillar Guides
+- Guides Hub: https://pantrylabel.com/guides/
+- FDA 21 CFR 101.9 Rounding Rules Table: https://pantrylabel.com/guides/fda-nutrition-facts-rounding-rules-2026/
+- Cottage Food Label 6-Element Checklist: https://pantrylabel.com/guides/cottage-food-label-requirements-checklist/
+- FDA 9 Major Allergens & Sesame (FASTER Act) Guide: https://pantrylabel.com/guides/fda-9-major-allergens-sesame-guide/
+- Avery Sheets vs Direct Thermal Printers Cost Math: https://pantrylabel.com/guides/print-food-labels-avery-vs-thermal-printer/
+- Cottage Bakery Farmers Market vs 50% Wholesale Pricing: https://pantrylabel.com/guides/how-to-price-cottage-bakery-wholesale-vs-farmers-market/
+
+## Legal & Contact
+- About & 21 CFR 101.9 Calculation Methodology: https://pantrylabel.com/about/
+- Privacy (Zero-Upload Local Processing): https://pantrylabel.com/privacy/
+- Terms & Labeling Disclaimer: https://pantrylabel.com/terms/
+- 30-Day Refund Policy: https://pantrylabel.com/refund/
+- Support Email: team@pantrylabel.com
+
+## Agentic & Read-Only MCP Discovery
+- [AI Catalog (ARD 1.0)](https://pantrylabel.com/.well-known/ai-catalog.json): Machine-readable catalog of PantryLabel read-only MCP resources
+- [MCP Server Card](https://pantrylabel.com/mcp/server-card): SEP-2127 tool schemas and transport metadata
+- [Read-Only MCP Endpoint](https://pantrylabel.com/mcp): Streamable HTTP JSON-RPC 2.0 endpoint exposing `get_site_overview`

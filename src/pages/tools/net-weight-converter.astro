@@ -1,0 +1,229 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../config/site';
+
+const webAppLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'FDA Dual Net Weight Converter (21 CFR 101.7)',
+  url: `${SITE.url}/tools/net-weight-converter/`,
+  applicationCategory: 'BusinessApplication',
+  operatingSystem: 'Any (Web Browser)',
+  offers: { '@type': 'Offer', price: '0.00', priceCurrency: 'USD' },
+};
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'Dual Net Weight Converter', item: `${SITE.url}/tools/net-weight-converter/` },
+  ],
+};
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: [
+    {
+      '@type': 'Question',
+      name: 'Why do U.S. food labels require both ounces and grams (Dual Net Weight)?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Under the federal Fair Packaging and Labeling Act (FPLA) and FDA 21 CFR 101.7, packaged foods sold in the U.S. must declare Net Quantity of Contents in both U.S. Customary units (oz / lb oz / fl oz) and Metric units (g / kg / mL) on the lower 30% of the principal display panel.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'When should I switch from ounces to pounds and ounces on a food label?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'For solid foods between 16 oz (1 lb) and 64 oz (4 lb), FDA requires showing both total ounces and pounds/ounces — for example, Net Wt. 24 oz (1 lb 8 oz) 680g or Net Wt. 1 lb 8 oz (680g).',
+      },
+    },
+  ],
+};
+
+const embedCode = `<iframe src="${SITE.url}/tools/net-weight-converter/?embed=1" width="100%" height="460" style="border:1px solid #E5DDD2;border-radius:12px;" loading="lazy" title="FDA Dual Net Weight Converter by PantryLabel"></iframe>\n<p style="font-size:12px;">Free tool by <a href="${SITE.url}/tools/net-weight-converter/" rel="noopener">PantryLabel — FDA &amp; Cottage Food Label Studio</a></p>`;
+---
+
+<BaseLayout
+  title="FDA Dual Net Weight Converter (oz, lb, g, mL) | PantryLabel"
+  description="Free FDA 21 CFR 101.7 dual net weight converter for food labels. Instantly format compliant oz, lb oz, grams, fl oz & mL declarations with 1-click copy."
+  jsonLd={[webAppLd, breadcrumbLd, faqLd]}
+>
+  <section class="border-b border-[#E5DDD2] bg-white py-10">
+    <div class="mx-auto max-w-4xl px-4 sm:px-6 space-y-3">
+      <nav aria-label="Breadcrumb" class="text-xs text-[#7A6F64]">
+        <a href="/" class="hover:text-[#1F1B16]">Home</a> / <span class="text-[#1F1B16] font-semibold">FDA Dual Net Weight Converter</span>
+      </nav>
+      <div class="inline-flex rounded-full bg-[#F2F7F5] border border-[#2F5D50]/25 px-3 py-1 text-xs font-semibold text-[#2F5D50]">
+        21 CFR 101.7 &amp; Fair Packaging and Labeling Act
+      </div>
+      <h1 class="font-editorial text-3xl sm:text-4xl font-bold text-[#1F1B16]">
+        FDA Dual Net Weight Converter for Food Labels
+      </h1>
+      <p class="text-sm sm:text-base text-[#5C544B] leading-relaxed">
+        Enter your finished package weight or liquid volume once to generate the exact U.S. Customary + Metric declaration required on bakery bags, jam jars, honey jars, and hot sauce bottles.
+      </p>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-4xl px-4 py-10 sm:px-6 space-y-8">
+    <div class="pl-card p-6 space-y-5">
+      <div class="grid gap-4 sm:grid-cols-3">
+        <div>
+          <label for="nw-type" class="block text-xs font-semibold text-[#5C544B] mb-1">Product Type</label>
+          <select id="nw-type" class="w-full rounded-lg border border-[#DCD2C4] bg-white px-3 py-2 text-sm">
+            <option value="solid">Solid / Semi-Solid (Cookies, Jam, Honey, Bread)</option>
+            <option value="liquid">Liquid (Hot Sauce, Syrup, Beverage)</option>
+          </select>
+        </div>
+        <div>
+          <label for="nw-val" class="block text-xs font-semibold text-[#5C544B] mb-1">Measured Amount</label>
+          <input id="nw-val" type="number" step="0.1" min="0.1" value="340" class="w-full rounded-lg border border-[#DCD2C4] px-3 py-2 text-sm font-mono font-bold" />
+        </div>
+        <div>
+          <label for="nw-unit" class="block text-xs font-semibold text-[#5C544B] mb-1">Input Unit</label>
+          <select id="nw-unit" class="w-full rounded-lg border border-[#DCD2C4] bg-white px-3 py-2 text-sm">
+            <option value="g">Grams (g)</option>
+            <option value="oz">Ounces (oz)</option>
+            <option value="lb">Pounds (lb)</option>
+            <option value="ml">Milliliters (mL)</option>
+            <option value="floz">Fluid Ounces (fl oz)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="rounded-xl border-2 border-[#1F1B16] bg-[#FBF8F3] p-5 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="text-[11px] font-bold uppercase tracking-wider text-[#7A6F64]">FDA-Compliant Label Wording</div>
+          <div id="nw-output" class="mt-1 font-mono text-lg sm:text-xl font-bold text-[#1F1B16]">Net Wt. 12 oz (340g)</div>
+          <div id="nw-sub" class="mt-1 text-xs text-[#5C544B]">Exact conversion: 11.99 oz · 340.0 g · Place in lower 30% of front panel.</div>
+        </div>
+        <button id="nw-copy" type="button" class="pl-btn-primary rounded-lg px-4 py-2 text-xs font-bold">
+          Copy Declaration
+        </button>
+      </div>
+
+      <div class="flex flex-wrap gap-3 text-xs font-semibold">
+        <a href="/studio/?mode=sticker" class="text-[#B84323] underline">Put this directly on a 50-State Cottage Sticker →</a>
+        <a href="/tools/ingredient-list-sorter/" class="text-[#2F5D50] underline">Next: Sort Ingredients &amp; Scan 9 Allergens →</a>
+      </div>
+    </div>
+
+    <div class="pl-card overflow-hidden">
+      <div class="border-b border-[#EFE8DE] bg-[#FBF8F3] px-5 py-3">
+        <h2 class="font-editorial text-lg font-bold text-[#1F1B16]">Quick Reference: Common Cottage Food Package Weights</h2>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs sm:text-sm border-collapse">
+          <thead>
+            <tr class="border-b border-[#E5DDD2] bg-white text-[#1F1B16]">
+              <th class="p-3 font-bold">Typical Product</th>
+              <th class="p-3 font-bold">Measured Weight / Volume</th>
+              <th class="p-3 font-bold">Compliant FDA Declaration</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[#EFE8DE] text-[#5C544B]">
+            <tr><td class="p-3 font-semibold text-[#1F1B16]">4-Pack Chocolate Chip Cookies</td><td class="p-3">227 g</td><td class="p-3 font-mono text-[#1F1B16]">Net Wt. 8 oz (227g)</td></tr>
+            <tr><td class="p-3 font-semibold text-[#1F1B16]">8 oz Mason Jar Jam (Semi-Solid)</td><td class="p-3">240 g</td><td class="p-3 font-mono text-[#1F1B16]">Net Wt. 8.5 oz (240g)</td></tr>
+            <tr><td class="p-3 font-semibold text-[#1F1B16]">12 oz Raw Honey Bear</td><td class="p-3">340 g</td><td class="p-3 font-mono text-[#1F1B16]">Net Wt. 12 oz (340g)</td></tr>
+            <tr><td class="p-3 font-semibold text-[#1F1B16]">Artisan Sourdough Boule (Baked)</td><td class="p-3">850 g</td><td class="p-3 font-mono text-[#1F1B16]">Net Wt. 30 oz (1 lb 14 oz) 850g</td></tr>
+            <tr><td class="p-3 font-semibold text-[#1F1B16]">5 oz Woozy Hot Sauce Bottle</td><td class="p-3">148 mL</td><td class="p-3 font-mono text-[#1F1B16]">Net 5 fl oz (148 mL)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="pl-card p-6 space-y-4">
+      <h2 class="font-editorial text-xl font-bold text-[#1F1B16]">FDA 21 CFR 101.7 Net Quantity Placement &amp; Type-Height Rules</h2>
+      <ul class="space-y-2.5 text-sm text-[#5C544B] leading-relaxed list-disc pl-5">
+        <li><strong>Bottom 30% of the Principal Display Panel (PDP):</strong> Your Net Weight line must appear in the lower 30% of the front-facing label, parallel to the base of the package, with clear white space above and below equal to at least the height of the lettering.</li>
+        <li><strong>Dual Ounce + Pound Rule (1 lb to 4 lb packages):</strong> Packages weighing between <code>16 oz</code> and <code>64 oz</code> (such as a <code>30 oz</code> sourdough loaf) must express total ounces first followed by pounds and remaining ounces in parentheses — e.g., <code>Net Wt. 30 oz (1 lb 14 oz) 850g</code>.</li>
+        <li><strong>Solids &amp; Viscous Foods = Weight; Free-Flowing Liquids = Volume:</strong> Cookies, granola, jam, salsa, nut butters, and raw honey are declared by weight (<code>oz</code> and <code>g</code>), whereas hot sauce, syrups, vinegars, and beverages use fluid measure (<code>fl oz</code> and <code>mL</code>).</li>
+        <li><strong>Minimum Print Height by Front Panel Area:</strong> Under <code>21 CFR 101.7(i)</code>, front panels <code>≤ 5 sq in</code> require at least <code>1/16"</code> (4.5 pt) type height; panels <code>5–25 sq in</code> (most cookie bags &amp; 8 oz mason jars) require <code>1/8"</code> (9 pt); and panels <code>25–100 sq in</code> (large granola pouches) require <code>3/16"</code> (13.5 pt).</li>
+      </ul>
+      <div class="pt-2 flex flex-wrap items-center justify-between gap-3 border-t border-[#EFE8DE]">
+        <p class="text-xs text-[#6E6459]">Ready to print crisp 300 DPI Avery 5163/5164 or Munbyn/Rollo thermal stickers with your state disclaimer?</p>
+        <a href="/studio/" class="pl-btn-primary rounded-lg px-4 py-2 text-xs font-bold">Open Full PantryLabel Studio →</a>
+      </div>
+    </div>
+
+    <div class="pl-card p-5 bg-[#FBF8F3] space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="font-editorial text-base font-bold text-[#1F1B16]">Embed This Free Net Weight Converter on Your Bakery Blog</h2>
+          <p class="text-xs text-[#6E6459]">Share this free 21 CFR 101.7 converter with fellow cottage bakers — works on WordPress, Squarespace &amp; Substack.</p>
+        </div>
+        <button id="nw-copy-embed" type="button" class="rounded-lg border border-[#2F5D50] bg-white px-3 py-1.5 text-xs font-bold text-[#2F5D50] hover:bg-[#2F5D50] hover:text-white transition">
+          Copy Embed Code
+        </button>
+      </div>
+      <pre id="nw-embed-pre" class="overflow-x-auto rounded-lg border border-[#E5DDD2] bg-white p-3 text-[11px] font-mono text-[#463F38]">{embedCode}</pre>
+    </div>
+  </section>
+</BaseLayout>
+
+<script is:inline>
+  (function () {
+    var typeEl = document.getElementById('nw-type');
+    var valEl = document.getElementById('nw-val');
+    var unitEl = document.getElementById('nw-unit');
+    var outEl = document.getElementById('nw-output');
+    var subEl = document.getElementById('nw-sub');
+    var copyBtn = document.getElementById('nw-copy');
+
+    function calc() {
+      var mode = typeEl.value;
+      var v = Math.max(0.1, Number(valEl.value) || 0);
+      var u = unitEl.value;
+      if (mode === 'liquid' || u === 'ml' || u === 'floz') {
+        var ml = u === 'floz' ? v * 29.5735 : u === 'oz' ? v * 29.5735 : v;
+        var floz = ml / 29.5735;
+        var flStr = floz.toFixed(1).replace(/\.0$/, '');
+        var mlRound = Math.round(ml);
+        outEl.textContent = floz >= 32
+          ? 'Net ' + flStr + ' fl oz (' + (floz / 32).toFixed(2).replace(/\.00$/, '') + ' qt) ' + mlRound + ' mL'
+          : 'Net ' + flStr + ' fl oz (' + mlRound + ' mL)';
+        subEl.textContent = 'Exact volume: ' + floz.toFixed(2) + ' fl oz · ' + ml.toFixed(1) + ' mL (21 CFR 101.7 liquid declaration).';
+        return;
+      }
+      var g = u === 'oz' ? v * 28.3495 : u === 'lb' ? v * 453.592 : v;
+      var oz = g / 28.3495;
+      var gRound = Math.round(g);
+      if (oz >= 16) {
+        var lb = Math.floor(oz / 16);
+        var rem = +(oz - lb * 16).toFixed(1);
+        var lbPart = rem >= 0.1 ? lb + ' lb ' + rem + ' oz' : lb + ' lb';
+        outEl.textContent = 'Net Wt. ' + oz.toFixed(1).replace(/\.0$/, '') + ' oz (' + lbPart + ') ' + gRound + 'g';
+      } else {
+        outEl.textContent = 'Net Wt. ' + oz.toFixed(1).replace(/\.0$/, '') + ' oz (' + gRound + 'g)';
+      }
+      subEl.textContent = 'Exact weight: ' + oz.toFixed(2) + ' oz · ' + g.toFixed(1) + ' g (place in lower 30% of principal display panel).';
+    }
+
+    typeEl.addEventListener('change', function () {
+      if (typeEl.value === 'liquid' && (unitEl.value === 'g' || unitEl.value === 'oz' || unitEl.value === 'lb')) unitEl.value = 'floz';
+      if (typeEl.value === 'solid' && (unitEl.value === 'ml' || unitEl.value === 'floz')) unitEl.value = 'g';
+      calc();
+    });
+    valEl.addEventListener('input', calc);
+    unitEl.addEventListener('change', calc);
+    copyBtn.addEventListener('click', function () {
+      navigator.clipboard && navigator.clipboard.writeText(outEl.textContent || '');
+      copyBtn.textContent = 'Copied ✓';
+      setTimeout(function () { copyBtn.textContent = 'Copy Declaration'; }, 1600);
+    });
+    var embedBtn = document.getElementById('nw-copy-embed');
+    var embedPre = document.getElementById('nw-embed-pre');
+    if (embedBtn && embedPre) {
+      embedBtn.addEventListener('click', function () {
+        navigator.clipboard && navigator.clipboard.writeText(embedPre.textContent || '');
+        embedBtn.textContent = 'Copied ✓';
+        setTimeout(function () { embedBtn.textContent = 'Copy Embed Code'; }, 1600);
+      });
+    }
+    calc();
+  })();
+</script>

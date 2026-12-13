@@ -1,0 +1,195 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'Compare Label Software', item: `${SITE.url}/compare/` },
+  ],
+};
+
+const compareFaqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: [
+    {
+      '@type': 'Question',
+      name: 'Why is PantryLabel $19.90 one-time while ReciPal and Food Label Maker charge $49–$59/month?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'PantryLabel runs 100% locally inside your browser using public USDA FoodData Central tables — zero cloud recipe database hosting or enterprise ERP overhead — allowing a single $19.90 lifetime license instead of $588–$708/year.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'When should a food brand pay for lab nutrition testing instead of software?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Use laboratory bomb-calorimetry/chemical analysis when your product is deep-fried, fermented (kombucha, vinegar, lacto-fermented hot sauce), heavily processed, or required by a national retail chain buyer.',
+      },
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title="PantryLabel vs ReciPal, Food Label Maker & MenuSano (2026)"
+  description="Honest comparison of FDA nutrition label and cottage food sticker tools: 12-month cost math, edit lockouts, Avery/thermal exports, and lab testing."
+  jsonLd={[breadcrumbLd, compareFaqLd]}
+>
+  <section class="border-b border-[#E5DDD2] bg-white py-10">
+    <div class="mx-auto max-w-5xl px-4 sm:px-6">
+      <nav aria-label="Breadcrumb" class="text-xs text-[#7A6F64] mb-3">
+        <a href="/" class="hover:text-[#1F1B16]">Home</a> / <span class="text-[#1F1B16] font-semibold">Compare</span>
+      </nav>
+      <h1 class="font-editorial text-3xl sm:text-4xl font-bold text-[#1F1B16]">
+        PantryLabel vs ReciPal, Food Label Maker, MenuSano &amp; Canva
+      </h1>
+      <p class="mt-3 max-w-3xl text-sm sm:text-base leading-relaxed text-[#5C544B]">
+        Every week in <code>r/cottagebakery</code> and <code>r/foodscience</code>, small food makers ask the same question: <em>“Do I really have to pay $59/month just to print 6 cookie and jam labels?”</em> Here is a straightforward breakdown of real pricing, print workflows, and where each tool genuinely wins.
+      </p>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-5xl px-4 py-10 sm:px-6 space-y-10">
+    <!-- Cost & Feature Matrix -->
+    <div class="pl-card overflow-x-auto">
+      <table class="w-full text-left text-xs sm:text-sm border-collapse">
+        <thead>
+          <tr class="border-b border-[#E5DDD2] bg-[#FBF8F3] text-[#1F1B16]">
+            <th class="p-4 font-bold">Criteria</th>
+            <th class="p-4 font-bold text-[#B84323] bg-[#FDF1EC]/70">PantryLabel</th>
+            <th class="p-4 font-bold">ReciPal</th>
+            <th class="p-4 font-bold">Food Label Maker</th>
+            <th class="p-4 font-bold">MenuSano</th>
+            <th class="p-4 font-bold">Canva (DIY)</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-[#EFE8DE] text-[#5C544B]">
+          <tr>
+            <td class="p-4 font-semibold text-[#1F1B16]">Entry Pricing</td>
+            <td class="p-4 font-bold text-[#2F5D50] bg-[#FDF1EC]/30">$19.90 one-time</td>
+            <td class="p-4">$29 / single recipe or $49–$59/mo</td>
+            <td class="p-4">~$49/mo starting tier</td>
+            <td class="p-4">~$29–$42+/mo</td>
+            <td class="p-4">Free / $15/mo Pro</td>
+          </tr>
+          <tr>
+            <td class="p-4 font-semibold text-[#1F1B16]">12-Month Cost (10 SKUs)</td>
+            <td class="p-4 font-bold text-[#2F5D50] bg-[#FDF1EC]/30">$19.90 total</td>
+            <td class="p-4">$290 (single) to $708/yr</td>
+            <td class="p-4">$588+/yr</td>
+            <td class="p-4">$348–$504+/yr</td>
+            <td class="p-4">$0–$180/yr (+ manual math)</td>
+          </tr>
+          <tr>
+            <td class="p-4 font-semibold text-[#1F1B16]">60-Day Edit Lockout?</td>
+            <td class="p-4 font-semibold text-[#2F5D50] bg-[#FDF1EC]/30">Never (unlimited edits)</td>
+            <td class="p-4">Yes on $29 pay-as-you-go</td>
+            <td class="p-4">Active sub required</td>
+            <td class="p-4">Active sub required</td>
+            <td class="p-4">No</td>
+          </tr>
+          <tr>
+            <td class="p-4 font-semibold text-[#1F1B16]">50-State Cottage Disclaimers</td>
+            <td class="p-4 font-semibold text-[#2F5D50] bg-[#FDF1EC]/30">Built-in (all 50 + DC)</td>
+            <td class="p-4">Manual text entry</td>
+            <td class="p-4">Manual text entry</td>
+            <td class="p-4">Manual text entry</td>
+            <td class="p-4">Manual copy-paste</td>
+          </tr>
+          <tr>
+            <td class="p-4 font-semibold text-[#1F1B16]">Avery &amp; Thermal PDF Sheets</td>
+            <td class="p-4 font-semibold text-[#2F5D50] bg-[#FDF1EC]/30">5163 / 5164 / 22822 + 2×3/2×4/3×4</td>
+            <td class="p-4">Single label image/PDF</td>
+            <td class="p-4">Single label export</td>
+            <td class="p-4">Single label export</td>
+            <td class="p-4">Manual Avery import</td>
+          </tr>
+          <tr>
+            <td class="p-4 font-semibold text-[#1F1B16]">Recipe Cost &amp; Wholesale Margin</td>
+            <td class="p-4 font-semibold text-[#2F5D50] bg-[#FDF1EC]/30">Included free</td>
+            <td class="p-4">Paid Business tier</td>
+            <td class="p-4">Higher paid tier</td>
+            <td class="p-4">Included in sub</td>
+            <td class="p-4">None</td>
+          </tr>
+          <tr>
+            <td class="p-4 font-semibold text-[#1F1B16]">Recipe Privacy</td>
+            <td class="p-4 font-semibold text-[#2F5D50] bg-[#FDF1EC]/30">100% browser-local</td>
+            <td class="p-4">Cloud stored</td>
+            <td class="p-4">Cloud stored</td>
+            <td class="p-4">Cloud stored</td>
+            <td class="p-4">Cloud stored</td>
+          </tr>
+          <tr>
+            <td class="p-4 font-semibold text-[#1F1B16]">International (CFIA / UK / EU)</td>
+            <td class="p-4 bg-[#FDF1EC]/30">U.S. FDA 2020 only</td>
+            <td class="p-4 font-semibold text-[#1F1B16]">FDA + CFIA (Canada)</td>
+            <td class="p-4 font-semibold text-[#1F1B16]">FDA, CFIA, UK, EU, GCC</td>
+            <td class="p-4 font-semibold text-[#1F1B16]">FDA, CFIA, UK</td>
+            <td class="p-4">Manual</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Honest Guidance -->
+    <div class="grid gap-6 md:grid-cols-2">
+      <div class="pl-card p-6 space-y-3">
+        <h2 class="font-editorial text-xl font-bold text-[#2F5D50]">When PantryLabel Is the Smarter Choice</h2>
+        <ul class="space-y-2 text-sm text-[#5C544B] leading-relaxed">
+          <li>• You run a <strong>U.S. cottage bakery, farmers market booth, jam/salsa kitchen, or small-batch CPG brand</strong> with 1–50 SKUs.</li>
+          <li>• You want both <strong>50-state Cottage Food stickers</strong> (Avery 5163/5164 or Munbyn/Rollo thermal) AND <strong>FDA 2020 Nutrition Facts panels</strong> in one studio.</li>
+          <li>• You hate paying $49–$59/month forever just to tweak an ingredient weight or update a retail price next season.</li>
+          <li>• You want your proprietary recipes to stay locally on your own computer with plain JSON backups.</li>
+        </ul>
+      </div>
+
+      <div class="pl-card p-6 space-y-3 bg-[#FBF8F3]">
+        <h2 class="font-editorial text-xl font-bold text-[#1F1B16]">When You Should Pay for ReciPal, Food Label Maker, or a Physical Lab</h2>
+        <ul class="space-y-2 text-sm text-[#5C544B] leading-relaxed">
+          <li>• You export packaged food internationally and need <strong>Canadian CFIA bilingual (EN/FR), UK, EU, or GCC</strong> regulatory panels.</li>
+          <li>• You need <strong>cloud multi-user ERP inventory, lot traceability, and co-packer workflow</strong> across a large commercial factory team.</li>
+          <li>• Your recipe undergoes heavy fermentation, frying oil absorption, or novel extraction where <strong>database math alone isn't enough</strong> — in that case, hire an accredited physical food lab ($600–$1,200/SKU) for chemical proximate analysis.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Deep-Dive Alternative Guides -->
+    <div class="pl-card p-6 bg-[#FBF8F3] space-y-4">
+      <div class="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 class="font-editorial text-xl font-bold text-[#1F1B16]">Detailed Side-by-Side Alternative Breakdowns</h2>
+        <span class="text-xs text-[#6E6459]">Pricing math, migration checklist &amp; honest trade-offs</span>
+      </div>
+      <div class="grid gap-3 sm:grid-cols-3">
+        <a href="/alternatives/recipal-alternative/" class="rounded-xl border border-[#E5DDD2] bg-white p-4 hover:border-[#B84323] transition group">
+          <div class="text-xs font-bold uppercase tracking-wider text-[#B84323]">$19.90 vs $49–$99/mo</div>
+          <h3 class="mt-1 font-editorial text-base font-bold text-[#1F1B16] group-hover:text-[#B84323]">ReciPal Alternative →</h3>
+          <p class="mt-1 text-xs text-[#5C544B] leading-relaxed">3-year cost breakdown, local recipe privacy, and 50-state Cottage disclaimers.</p>
+        </a>
+        <a href="/alternatives/food-label-maker-alternative/" class="rounded-xl border border-[#E5DDD2] bg-white p-4 hover:border-[#B84323] transition group">
+          <div class="text-xs font-bold uppercase tracking-wider text-[#B84323]">$19.90 vs $59/mo</div>
+          <h3 class="mt-1 font-editorial text-base font-bold text-[#1F1B16] group-hover:text-[#B84323]">Food Label Maker Alternative →</h3>
+          <p class="mt-1 text-xs text-[#5C544B] leading-relaxed">Save $708/year when you only need U.S. FDA 2020 labels &amp; thermal/Avery PDFs.</p>
+        </a>
+        <a href="/alternatives/menusano-alternative/" class="rounded-xl border border-[#E5DDD2] bg-white p-4 hover:border-[#B84323] transition group">
+          <div class="text-xs font-bold uppercase tracking-wider text-[#B84323]">No Annual Lock-In</div>
+          <h3 class="mt-1 font-editorial text-base font-bold text-[#1F1B16] group-hover:text-[#B84323]">MenuSano Alternative →</h3>
+          <p class="mt-1 text-xs text-[#5C544B] leading-relaxed">Built for farmers market bakers &amp; small-batch kitchens instead of enterprise chains.</p>
+        </a>
+      </div>
+    </div>
+
+    <div class="pl-card p-6 bg-white flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <h2 class="font-editorial text-xl font-bold text-[#1F1B16]">Test PantryLabel Free Before Spending a Dollar</h2>
+        <p class="mt-1 text-sm text-[#5C544B]">Calculate nutrition, test-print a draft on plain paper, and check your 50% wholesale margin right now.</p>
+      </div>
+      <a href="/studio/" class="pl-btn-primary rounded-xl px-5 py-3 text-sm font-bold">Open Free Label Studio →</a>
+    </div>
+  </section>
+</BaseLayout>

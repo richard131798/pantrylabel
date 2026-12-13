@@ -1,0 +1,134 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../config/site';
+import { PILLAR_GUIDES } from '../../data/guides';
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'Labeling Guides', item: `${SITE.url}/guides/` },
+  ],
+};
+
+const guidesFaqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: [
+    {
+      '@type': 'Question',
+      name: 'Do small home bakers need lab testing or is USDA database nutrition analysis legal?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'FDA explicitly permits calculated database nutrition analysis (using USDA FoodData Central and supplier spec sheets) under 21 CFR 101.9. Lab testing is typically reserved for fermented, fried, or proprietary commercial foods entering national grocery chains.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Is Avery sheet printing or a Munbyn/Rollo thermal printer cheaper for cottage food labels?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Under 100 labels per month, Avery 5163/5164 laser sheets work well (~$0.08–$0.14/label). Once you print 200+ labels per month for farmers markets, a $120 direct thermal printer drops label cost to ~$0.02–$0.04 each with zero ink cartridges.',
+      },
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title="FDA Food Labeling, Cottage Food & Packaging Guides | PantryLabel"
+  description="Practical guides on FDA 21 CFR 101.9 rounding, 50-state cottage food labels, 9 major allergens, Avery vs thermal printers, and wholesale pricing."
+  jsonLd={[breadcrumbLd, guidesFaqLd]}
+>
+  <section class="border-b border-[#E5DDD2] bg-white py-10">
+    <div class="mx-auto max-w-5xl px-4 sm:px-6">
+      <nav aria-label="Breadcrumb" class="text-xs text-[#7A6F64] mb-3">
+        <a href="/" class="hover:text-[#1F1B16]">Home</a> / <span class="text-[#1F1B16] font-semibold">Guides</span>
+      </nav>
+      <h1 class="font-editorial text-3xl sm:text-4xl font-bold text-[#1F1B16]">
+        Food Labeling, Cottage Food &amp; Packaging Guides
+      </h1>
+      <p class="mt-2.5 max-w-2xl text-sm sm:text-base text-[#5C544B]">
+        Concrete reference tables, worked bakery math, and federal/state labeling rules written for small-batch food makers — zero fluff.
+      </p>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-5xl px-4 py-10 sm:px-6">
+    <div class="grid gap-5 md:grid-cols-2">
+      {PILLAR_GUIDES.map((g) => (
+        <article class="pl-card p-6 flex flex-col justify-between hover:border-[#B84323] transition">
+          <div>
+            <div class="flex items-center justify-between text-[11px] font-semibold text-[#2F5D50]">
+              <span class="rounded bg-[#F2F7F5] px-2 py-0.5">{g.category}</span>
+              <span class="text-[#7A6F64]">{g.readTime}</span>
+            </div>
+            <h2 class="mt-3 font-editorial text-xl font-bold text-[#1F1B16]">
+              <a href={`/guides/${g.slug}/`} class="hover:text-[#B84323]">{g.title}</a>
+            </h2>
+            <p class="mt-2 text-sm leading-relaxed text-[#5C544B]">{g.description}</p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-[#F0E9DF] flex items-center justify-between text-xs font-semibold">
+            <a href={`/guides/${g.slug}/`} class="text-[#B84323] hover:underline">Read guide →</a>
+            <span class="text-[#7A6F64]">Updated {g.updatedAt}</span>
+          </div>
+        </article>
+      ))}
+    </div>
+
+    <div class="mt-10 pl-card overflow-hidden">
+      <div class="border-b border-[#EFE8DE] bg-[#FBF8F3] px-5 py-3.5">
+        <h2 class="font-editorial text-lg font-bold text-[#1F1B16]">Quick Reference: Popular Food Label Stock &amp; Compliance Thresholds</h2>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs border-collapse">
+          <thead>
+            <tr class="border-b border-[#E5DDD2] bg-white text-[#1F1B16]">
+              <th class="p-3.5 font-bold">Label Format / Rule</th>
+              <th class="p-3.5 font-bold">Exact Spec / Threshold</th>
+              <th class="p-3.5 font-bold">Best Use Case</th>
+              <th class="p-3.5 font-bold">Studio Shortcut</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[#EFE8DE] text-[#5C544B]">
+            <tr>
+              <td class="p-3.5 font-semibold text-[#1F1B16]">Avery 5163 / 8163 Sheet</td>
+              <td class="p-3.5">2" × 4" (10 labels per US Letter sheet)</td>
+              <td class="p-3.5">Cookie bags, sourdough loaves, pastry boxes</td>
+              <td class="p-3.5"><a href="/studio/?mode=sticker" class="font-semibold text-[#B84323] underline">Open 2×4" Studio</a></td>
+            </tr>
+            <tr>
+              <td class="p-3.5 font-semibold text-[#1F1B16]">Avery 5164 / 8164 Sheet</td>
+              <td class="p-3.5">3⅓" × 4" (6 labels per US Letter sheet)</td>
+              <td class="p-3.5">Long ingredient lists + state disclaimers (CO, IL, TX)</td>
+              <td class="p-3.5"><a href="/studio/?mode=sticker" class="font-semibold text-[#B84323] underline">Open 3⅓×4" Studio</a></td>
+            </tr>
+            <tr>
+              <td class="p-3.5 font-semibold text-[#1F1B16]">Munbyn / Rollo Thermal</td>
+              <td class="p-3.5">2"×3", 2"×4", or 3"×4" direct roll (~$0.03/label)</td>
+              <td class="p-3.5">High-volume farmers market &amp; bakery runs (zero ink)</td>
+              <td class="p-3.5"><a href="/studio/?mode=sticker" class="font-semibold text-[#B84323] underline">Export Thermal PDF</a></td>
+            </tr>
+            <tr>
+              <td class="p-3.5 font-semibold text-[#1F1B16]">FDA Auto Exemption</td>
+              <td class="p-3.5">≤ $50,000 food sales/yr &amp; zero health claims</td>
+              <td class="p-3.5">Cottage bakers &amp; early-stage farmers market brands</td>
+              <td class="p-3.5"><a href="/exemption-checker/" class="font-semibold text-[#2F5D50] underline">Run Exemption Check</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="border-t border-[#EFE8DE] bg-[#FBF8F3] px-5 py-4 flex flex-wrap items-center justify-between gap-3 text-xs">
+        <ul class="flex flex-wrap gap-4 text-[#5C544B]">
+          <li>• <a href="/states/" class="underline hover:text-[#1F1B16]">50-State Cottage Food Laws</a></li>
+          <li>• <a href="/tools/net-weight-converter/" class="underline hover:text-[#1F1B16]">Net Weight Converter</a></li>
+          <li>• <a href="/tools/ingredient-list-sorter/" class="underline hover:text-[#1F1B16]">Ingredient Sorter</a></li>
+          <li>• <a href="/alternatives/recipal-alternative/" class="underline hover:text-[#1F1B16]">ReciPal Alternative</a></li>
+          <li>• <a href="/exemption-checker/" class="underline hover:text-[#1F1B16]">FDA Exemption Checker</a></li>
+        </ul>
+        <a href="/studio/" class="pl-btn-primary rounded-lg px-4 py-2 font-bold">Open Free Label Studio →</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

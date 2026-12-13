@@ -1,0 +1,102 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+
+const aboutLd = {
+  '@context': 'https://schema.org',
+  '@type': 'AboutPage',
+  name: `About ${SITE.name}`,
+  url: `${SITE.url}/about/`,
+  mainEntity: {
+    '@type': 'Organization',
+    name: SITE.name,
+    url: SITE.url,
+    logo: `${SITE.url}/og-cover.png`,
+    email: SITE.contactEmail,
+    description: SITE.description,
+  },
+};
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'About', item: `${SITE.url}/about/` },
+  ],
+};
+---
+
+<BaseLayout
+  title={`About ${SITE.name} — FDA & Cottage Food Label Studio`}
+  description="Why we built PantryLabel: accurate FDA 2020 labels, 50-state cottage food disclaimers, and Avery/thermal exports for $19.90 once — zero subscription."
+  jsonLd={[aboutLd, breadcrumbLd]}
+>
+  <article class="mx-auto max-w-3xl px-4 py-12 sm:px-6 space-y-6 text-sm sm:text-base leading-relaxed text-[#463F38]">
+    <header class="border-b border-[#E5DDD2] pb-5">
+      <div class="text-xs font-semibold uppercase tracking-wider text-[#2F5D50]">About PantryLabel</div>
+      <h1 class="mt-2 font-editorial text-3xl sm:text-4xl font-bold text-[#1F1B16]">
+        Built for Small-Batch Kitchens, Not Enterprise ERP Budgets
+      </h1>
+    </header>
+
+    <p>
+      <strong>{SITE.name}</strong> was built to solve a frustrating gap in food packaging software. Enterprise tools like Genesis are built for national food factories, while mid-tier SaaS platforms charge $49–$59 per month — or $29 per single recipe with a 60-day edit lockout — just to calculate a Nutrition Facts panel. With PantryLabel, calculating labels, testing recipes, and exporting watermarked drafts is free, and a single <strong>{SITE.priceDisplay} one-time lifetime unlock</strong> enables unlimited clean 300 DPI SVG, thermal, and Avery print sheets forever.
+    </p>
+    <p>
+      Meanwhile, tens of thousands of U.S. cottage bakers, jam kitchens, hot sauce makers, and farmers market vendors do not even need cloud ERP software. They need three practical things in one fast workspace:
+    </p>
+    <ul class="list-disc pl-5 space-y-2">
+      <li><strong>Accurate FDA 2020 Nutrition Facts panels</strong> using official USDA FoodData Central public-domain reference values and exact <strong>21 CFR 101.9</strong> rounding increments, including bake/simmer moisture-loss adjustment.</li>
+      <li><strong>50-State Cottage Food compliance stickers</strong> with automatic descending-weight ingredient sorting, FDA 9 major allergen detection (including Sesame under the FASTER Act), dual-unit net weight, exact state home-kitchen wording, and ready-to-print <strong>Avery 5163 / 5164 / 22822</strong> and <strong>Munbyn/Rollo thermal</strong> PDF layouts.</li>
+      <li><strong>Honest recipe costing and margin math</strong> covering ingredients, jars/bags, labels, and kitchen labor so small makers never underprice wholesale orders.</li>
+    </ul>
+
+    <section class="pl-card p-5 space-y-3 bg-white">
+      <h2 class="font-editorial text-xl font-bold text-[#1F1B16]">Transparent Methodology: Worked 21 CFR 101.9 Calculation</h2>
+      <p class="text-xs sm:text-sm text-[#5C544B]">
+        Nothing in PantryLabel is a black box. Every calculation follows public federal rules — here is how our engine computes a 24-cookie batch of Brown Butter Chocolate Chip Cookies locally in your browser:
+      </p>
+      <ol class="list-decimal pl-5 space-y-1.5 text-xs sm:text-sm text-[#463F38]">
+        <li><strong>USDA FoodData Central Reference Lookup</strong>: Unbleached all-purpose flour (<code>FDC #168893</code>, 364 kcal/100g), unsalted butter (<code>FDC #173410</code>, 717 kcal/100g), semi-sweet chocolate chips, brown sugar, cane sugar, and eggs are summed by exact gram weight (<code>1,355g</code> raw batch).</li>
+        <li><strong>Oven Bake Moisture Loss (12%)</strong>: Water evaporates during baking while calories and macronutrients stay in the cookie. Baked batch weight becomes <code>1,355g × 0.88 = 1,192g</code>, yielding <code>50g</code> per cookie across 24 cookies.</li>
+        <li><strong>Federal Rounding (<a href="https://www.ecfr.gov/current/title-21/chapter-I/subchapter-B/part-101/subpart-A/section-101.9" target="_blank" rel="noopener noreferrer" class="underline text-[#2F5D50]">21 CFR 101.9</a>)</strong>: Calories above 50 round to the nearest 10 (e.g., <code>244 kcal → 240</code>); Total Fat ≥ 5g rounds to the nearest 1g; Sodium 5–140mg rounds to the nearest 5mg; % Daily Values divide rounded gram amounts by the 2020 FDA Reference Daily Intakes (78g fat, 2,300mg sodium, 275g carbs, 50g added sugars).</li>
+        <li><strong>USDA Data Verification</strong>: Cross-check any reference nutrient directly on <a href="https://fdc.nal.usda.gov/" target="_blank" rel="noopener noreferrer" class="underline text-[#2F5D50]">USDA FoodData Central</a> or add your exact supplier spec sheet via <code>+ Custom Ingredient</code>.</li>
+      </ol>
+    </section>
+
+    <section class="pl-card overflow-hidden">
+      <div class="border-b border-[#EFE8DE] bg-[#FBF8F3] px-5 py-3 font-editorial text-base font-bold text-[#1F1B16]">
+        Why 300 DPI Vector Matters: Canva 72 DPI Export vs PantryLabel 300 DPI Print PDF
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs border-collapse">
+          <thead>
+            <tr class="border-b border-[#E5DDD2] bg-white text-[#1F1B16]">
+              <th class="p-3 font-bold">Print Detail</th>
+              <th class="p-3 font-bold">DIY Canva PNG (72–96 DPI)</th>
+              <th class="p-3 font-bold text-[#2F5D50]">PantryLabel 300 DPI Vector SVG / PDF</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[#EFE8DE] text-[#5C544B]">
+            <tr><td class="p-3 font-semibold text-[#1F1B16]">6pt–8pt Ingredient &amp; Footnote Text</td><td class="p-3">Soft/fuzzy edges on 2×3" thermal rolls</td><td class="p-3 font-semibold text-[#2F5D50]">Razor-sharp hairline rules &amp; crisp small text</td></tr>
+            <tr><td class="p-3 font-semibold text-[#1F1B16]">Avery 5163 / 5164 / 22822 Alignment</td><td class="p-3">Manual grid dragging (often drifts 2–3mm)</td><td class="p-3 font-semibold text-[#2F5D50]">Exact inch margins + optional test-print alignment guides</td></tr>
+            <tr><td class="p-3 font-semibold text-[#1F1B16]">Cost Over 12 Months</td><td class="p-3">$144/yr Canva Pro + manual FDA math errors</td><td class="p-3 font-semibold text-[#2F5D50]">$19.90 one-time forever (auto FDA 21 CFR 101.9 math)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="pl-card p-5 bg-[#FBF8F3] space-y-2 text-xs sm:text-sm">
+      <div class="font-bold text-[#1F1B16]">Independent Software Disclosure</div>
+      <p class="text-[#5C544B]">
+        PantryLabel is an independent software tool and is not affiliated with, endorsed by, or certified by the U.S. Food and Drug Administration (FDA), USDA, or any state Department of Agriculture. Nutrition calculations are derived from USDA FoodData Central SR Legacy &amp; Foundation Foods reference tables and user-entered values.
+      </p>
+    </div>
+
+    <p>
+      Questions, ingredient database requests, or state cottage law updates? Write to us anytime at{' '}
+      <a href={`mailto:${SITE.email}`} class="font-semibold text-[#B84323] underline">{SITE.email}</a>.
+    </p>
+  </article>
+</BaseLayout>

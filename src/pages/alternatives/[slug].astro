@@ -1,0 +1,284 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../config/site';
+
+interface AltPage {
+  slug: string;
+  competitor: string;
+  title: string;
+  description: string;
+  headline: string;
+  pricingModel: string;
+  year1Cost: string;
+  biggestFriction: string;
+  intro: string;
+  whenCompetitorWins: string[];
+  whenPantryLabelWins: string[];
+  matrix: [string, string, string][];
+  faqs: { q: string; a: string }[];
+}
+
+export function getStaticPaths() {
+  const ALTERNATIVES: AltPage[] = [
+  {
+    slug: 'recipal-alternative',
+    competitor: 'ReciPal',
+    title: 'Best ReciPal Alternative for Cottage Bakers ($19.90 Once) | PantryLabel',
+    description: 'Honest ReciPal alternative without $59/mo subscriptions or 60-day edit lockouts. Compare 12-month cost, Avery/thermal PDFs, and 50-state disclaimers.',
+    headline: 'A Practical ReciPal Alternative Without $59/Month or 60-Day Lockouts',
+    pricingModel: '$59/month subscription or $29 per single recipe (edits lock after 60 days)',
+    year1Cost: '$708/yr (or $290 for 10 recipes)',
+    biggestFriction: 'Paying $29/recipe only to get locked out of fixing a typo or supplier swap 61 days later — or paying $708/year for 8 cottage bakery SKUs.',
+    intro: 'ReciPal is a respected FDA nutrition platform for growing CPG brands, but cottage bakers, farmers market vendors, and jam makers routinely hit a wall with its pricing: either $59/month ($708/year) or $29 per single recipe with a 60-day edit window. PantryLabel gives small-batch makers accurate FDA 2020 Nutrition Facts, 50-state cottage food disclaimers, and 300 DPI Avery/thermal print sheets for $19.90 once.',
+    whenCompetitorWins: [
+      'You manage 100+ commercial SKUs with lot-code inventory tracking, co-packer purchase orders, and multi-user permissions.',
+      'You need Canadian CFIA bilingual labels or EU/UK nutrition tables in addition to US FDA 2020 panels.',
+      'You want paid in-app consulting reviews directly from registered dietitians.',
+    ],
+    whenPantryLabelWins: [
+      'You sell 1–30 small-batch recipes at farmers markets, pop-ups, coffee shops, or local retail and refuse to pay $708/year.',
+      'You need verbatim 50-state Cottage Food home-kitchen disclaimers and Combo labels (Nutrition + Disclaimer on one 3⅓×4" or 4×6" sticker).',
+      'You want recipes stored 100% locally in your browser (zero cloud lock-in, unlimited future edits forever).',
+      'You print directly on Avery 5163/5164/22822/22807 sheets or Munbyn/Rollo direct thermal printers.',
+    ],
+    matrix: [
+      ['12-Month Cost (10 SKUs)', '$19.90 total (one-time)', '$708/yr ($59/mo) or $290 + edit lockouts'],
+      ['Edit Lockout After 60 Days', 'Never — unlimited edits forever', 'Yes on $29/recipe pay-as-you-go'],
+      ['50-State Cottage Disclaimers', 'Built-in verbatim (TX, CA, FL, OH + 47 more)', 'Manual text entry only'],
+      ['Avery & Thermal Sheet Export', 'Built-in 300 DPI multi-up + calibration guides', 'Single PNG/PDF export only'],
+      ['Recipe Privacy', '100% browser-local (zero cloud upload)', 'Stored on vendor cloud servers'],
+      ['Batch Cost & Wholesale Margin', 'Included free (ingredients + packaging + labor)', 'Included on paid subscription tiers'],
+    ],
+    faqs: [
+      {
+        q: 'Does PantryLabel use the same USDA nutrition database as ReciPal?',
+        a: 'Both tools rely on USDA FoodData Central public reference values and 21 CFR 101.9 rounding rules. PantryLabel runs locally in your browser with 150+ built-in baking & pantry ingredients plus a per-serving-to-100g custom supplier importer.',
+      },
+      {
+        q: 'Can I edit my labels next year without paying again?',
+        a: 'Yes. Unlike pay-per-recipe plans that lock edits after 60 days, PantryLabel is a lifetime $19.90 unlock with unlimited edits, unlimited SKUs, and plain JSON backups you own forever.',
+      },
+    ],
+  },
+  {
+    slug: 'food-label-maker-alternative',
+    competitor: 'Food Label Maker',
+    title: 'Food Label Maker Alternative — $19.90 One-Time vs $49/mo | PantryLabel',
+    description: 'Compare PantryLabel vs Food Label Maker: save $568/year with browser-local FDA 2020 labels, 50-state cottage food stickers, and Avery/thermal PDFs.',
+    headline: 'Food Label Maker Alternative Built for Small-Batch Kitchens',
+    pricingModel: 'Starting around $49/month ($588/year) recurring SaaS subscription',
+    year1Cost: '$588/yr minimum',
+    biggestFriction: 'Monthly subscription billing continues even during off-season months when farmers markets are closed.',
+    intro: 'Food Label Maker offers multi-country compliance and team collaboration for larger food companies, but small bakeries, honey producers, and seasonal makers end up paying $588+ per year just to keep existing labels editable. PantryLabel focuses squarely on U.S. FDA 2020 panels, 50-state cottage food disclaimers, and ready-to-print Avery and thermal sheets for $19.90 once.',
+    whenCompetitorWins: [
+      'You export packaged foods internationally and need GCC, UK, EU, or Canadian bilingual nutrition templates.',
+      'You run a multi-person R&D department needing cloud recipe approval workflows and ERP integrations.',
+    ],
+    whenPantryLabelWins: [
+      'You operate seasonally (spring–fall farmers markets or holiday bakery boxes) and hate paying $49 every quiet winter month.',
+      'You want both FDA Nutrition Facts and 50-state Cottage Food stickers in one workspace without configuring layouts manually.',
+      'You need instant 300 DPI Avery 5163/5164/22822/22807 multi-up PDFs or 2×3 / 4×6" thermal roll PDFs.',
+    ],
+    matrix: [
+      ['12-Month Cost', '$19.90 one-time', '$588/yr ($49/mo plan)'],
+      ['Off-Season Billing', '$0 forever', 'Monthly charge continues unless canceled'],
+      ['50-State Cottage Food Mode', 'Built-in + FDA Exemption Self-Check', 'Not tailored to U.S. cottage food laws'],
+      ['Direct Thermal 4×6 / 2×4 PDF', '1-click 300 DPI export', 'Manual resizing in design software'],
+      ['Recipe Data Ownership', 'Stays in your browser + JSON export', 'Cloud subscription required'],
+    ],
+    faqs: [
+      {
+        q: 'Can PantryLabel print Nutrition Facts and Cottage Food wording on the same sticker?',
+        a: 'Yes. Enable "Include FDA Nutrition Facts (Combo Retail Label)" inside Cottage Sticker mode to print both side-by-side on Avery 5164 (3⅓×4") or 4×6" thermal labels.',
+      },
+      {
+        q: 'Do I have to create an account before testing PantryLabel?',
+        a: 'No account or credit card is required to calculate recipes, inspect allergens, or download watermarked test-print PNGs.',
+      },
+    ],
+  },
+  {
+    slug: 'menusano-alternative',
+    competitor: 'MenuSano',
+    title: 'MenuSano Alternative for Bakeries & Small Food Brands | PantryLabel',
+    description: 'Looking for a simpler, one-time MenuSano alternative? Build FDA 2020 labels, 50-state cottage stickers, and print-ready Avery PDFs for $19.90 once.',
+    headline: 'A Zero-Subscription MenuSano Alternative for Small-Batch Makers',
+    pricingModel: 'Monthly SaaS plans aimed at multi-location restaurants & commercial kitchens',
+    year1Cost: '$480–$1,000+/yr',
+    biggestFriction: 'Restaurant-chain pricing and heavy enterprise onboarding when you just need accurate retail jar and bag labels.',
+    intro: 'MenuSano is designed for restaurant chains and institutional kitchens managing menu-board calorie disclosure. If you run a home bakery, jam kitchen, hot sauce brand, or farmers market booth, you do not need restaurant ERP software — you need clean FDA 2020 labels, descending ingredient & allergen statements, and exact Avery/thermal PDFs without a recurring monthly bill.',
+    whenCompetitorWins: [
+      'You operate a multi-unit restaurant chain subject to FDA menu-board calorie laws (20+ locations) and need POS menu sync.',
+      'You require bilingual Canadian CFIA nutrition tables alongside restaurant allergen matrices.',
+    ],
+    whenPantryLabelWins: [
+      'You package physical jars, cookie bags, bread sleeves, or spice tins and need 300 DPI print-ready labels.',
+      'You want 1-click recipe text pasting, oven moisture-loss adjustment, and wholesale margin math included free.',
+      'You prefer paying $19.90 once instead of $480+ every year.',
+    ],
+    matrix: [
+      ['12-Month Cost', '$19.90 one-time', '$480+ / year'],
+      ['Primary Focus', 'Small-batch packaged food & cottage stickers', 'Commercial restaurants & multi-unit menus'],
+      ['Avery Multi-Up & Thermal PDFs', 'Built-in (5163, 5164, 22822, 22807, 4×6")', 'Not built for Avery/thermal sticker sheets'],
+      ['50-State Cottage Disclaimers', 'All 50 states + DC verbatim', 'Not included'],
+      ['Setup Time', 'Under 30 seconds (zero signup)', 'Account onboarding & subscription'],
+    ],
+    faqs: [
+      {
+        q: 'Does PantryLabel handle bake and simmer moisture loss like commercial tools?',
+        a: 'Yes. Adjust the Moisture / Bake Loss slider (0–45%) to accurately concentrate calories and nutrients per gram after oven baking or jam simmering.',
+      },
+      {
+        q: 'What if I need to calculate wholesale margins alongside my label?',
+        a: 'Mode 3 (Cost & Margin) computes ingredient COGS, jar/bag packaging, label cost, and kitchen labor automatically so you can verify 50% wholesale margins before printing labels.',
+      },
+    ],
+  },
+];
+
+  return ALTERNATIVES.map((alt) => ({
+    params: { slug: alt.slug },
+    props: { alt, others: ALTERNATIVES.filter((x) => x.slug !== alt.slug) },
+  }));
+}
+
+interface Props {
+  alt: AltPage;
+  others: AltPage[];
+}
+
+const { alt, others } = Astro.props;
+
+const articleLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: alt.headline,
+  description: alt.description,
+  author: { '@type': 'Organization', name: SITE.name },
+  publisher: { '@type': 'Organization', name: SITE.name },
+  mainEntityOfPage: `${SITE.url}/alternatives/${alt.slug}/`,
+};
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'Compare', item: `${SITE.url}/compare/` },
+    { '@type': 'ListItem', position: 3, name: `${alt.competitor} Alternative`, item: `${SITE.url}/alternatives/${alt.slug}/` },
+  ],
+};
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: alt.faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
+
+const shortTitle = `${alt.competitor} Alternative ($19.90 Once) | PantryLabel`;
+---
+
+<BaseLayout title={shortTitle} description={alt.description} jsonLd={[articleLd, breadcrumbLd, faqLd]}>
+  <section class="border-b border-[#E5DDD2] bg-white py-10">
+    <div class="mx-auto max-w-4xl px-4 sm:px-6 space-y-4">
+      <nav aria-label="Breadcrumb" class="text-xs text-[#7A6F64]">
+        <a href="/" class="hover:text-[#1F1B16]">Home</a> /
+        <a href="/compare/" class="hover:text-[#1F1B16]">Compare</a> /
+        <span class="text-[#1F1B16] font-semibold">{alt.competitor} Alternative</span>
+      </nav>
+      <div class="inline-flex rounded-full bg-[#FDF1EC] border border-[#B84323]/25 px-3 py-1 text-xs font-semibold text-[#B84323]">
+        Honest Side-by-Side Comparison ({SITE.year})
+      </div>
+      <h1 class="font-editorial text-3xl sm:text-4xl font-bold text-[#1F1B16]">{alt.headline}</h1>
+      <p class="text-sm sm:text-base leading-relaxed text-[#5C544B]">{alt.intro}</p>
+      <div class="flex flex-wrap gap-3 pt-1">
+        <a href="/studio/" class="pl-btn-primary rounded-lg px-5 py-2.5 text-sm font-bold">Try PantryLabel Studio Free →</a>
+        <a href="/exemption-checker/" class="rounded-lg border border-[#DCD2C4] bg-[#FBF8F3] px-4 py-2.5 text-sm font-semibold text-[#1F1B16] hover:border-[#B84323]">Check If You’re FDA Exempt</a>
+      </div>
+    </div>
+  </section>
+
+  <article class="mx-auto max-w-4xl px-4 py-10 sm:px-6 space-y-8 text-sm text-[#463F38]">
+    <div class="grid gap-4 sm:grid-cols-3">
+      <div class="pl-card p-4 bg-[#FBF8F3]">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-[#7A6F64]">{alt.competitor} Year-1 Cost</div>
+        <div class="mt-1 font-editorial text-xl font-bold text-[#1F1B16]">{alt.year1Cost}</div>
+        <p class="mt-1 text-xs text-[#6E6459]">{alt.pricingModel}</p>
+      </div>
+      <div class="pl-card p-4 bg-[#F2F7F5] border-[#2F5D50]/30">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-[#2F5D50]">PantryLabel Year-1 Cost</div>
+        <div class="mt-1 font-editorial text-xl font-bold text-[#2F5D50]">{SITE.priceDisplay} once</div>
+        <p class="mt-1 text-xs text-[#23473D]">Unlimited recipes, edits &amp; 300 DPI print sheets forever.</p>
+      </div>
+      <div class="pl-card p-4 bg-white">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-[#B84323]">#1 Reason Bakers Switch</div>
+        <p class="mt-1.5 text-xs leading-relaxed text-[#5C544B]">{alt.biggestFriction}</p>
+      </div>
+    </div>
+
+    <div class="pl-card overflow-hidden">
+      <div class="border-b border-[#EFE8DE] bg-[#FBF8F3] px-5 py-3 font-editorial text-lg font-bold text-[#1F1B16]">
+        PantryLabel vs {alt.competitor}: Feature &amp; Pricing Matrix
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs sm:text-sm border-collapse">
+          <thead>
+            <tr class="border-b border-[#E5DDD2] bg-white text-[#1F1B16]">
+              <th class="p-3.5 font-bold">Criteria</th>
+              <th class="p-3.5 font-bold text-[#2F5D50] bg-[#F2F7F5]/60">PantryLabel</th>
+              <th class="p-3.5 font-bold">{alt.competitor}</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[#EFE8DE]">
+            {alt.matrix.map(([k, pl, comp]) => (
+              <tr>
+                <td class="p-3.5 font-semibold text-[#1F1B16]">{k}</td>
+                <td class="p-3.5 font-semibold text-[#2F5D50] bg-[#F2F7F5]/30">{pl}</td>
+                <td class="p-3.5 text-[#5C544B]">{comp}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="grid gap-6 sm:grid-cols-2">
+      <div class="pl-card p-5 space-y-2.5 bg-[#F2F7F5]/50 border-[#2F5D50]/25">
+        <h2 class="font-editorial text-lg font-bold text-[#1F1B16]">Choose PantryLabel If…</h2>
+        <ul class="list-disc pl-5 space-y-1.5 text-xs sm:text-sm text-[#23473D]">
+          {alt.whenPantryLabelWins.map((item) => <li>{item}</li>)}
+        </ul>
+      </div>
+      <div class="pl-card p-5 space-y-2.5 bg-white">
+        <h2 class="font-editorial text-lg font-bold text-[#1F1B16]">Stick With {alt.competitor} If…</h2>
+        <ul class="list-disc pl-5 space-y-1.5 text-xs sm:text-sm text-[#5C544B]">
+          {alt.whenCompetitorWins.map((item) => <li>{item}</li>)}
+        </ul>
+      </div>
+    </div>
+
+    <div class="pl-card p-6 space-y-3 bg-white">
+      <h2 class="font-editorial text-xl font-bold text-[#1F1B16]">Frequently Asked Questions</h2>
+      {alt.faqs.map((f) => (
+        <div class="border-b border-[#EFE8DE] pb-3 last:border-b-0 last:pb-0">
+          <h3 class="font-bold text-[#1F1B16]">{f.q}</h3>
+          <p class="mt-1 text-xs sm:text-sm text-[#5C544B] leading-relaxed">{f.a}</p>
+        </div>
+      ))}
+    </div>
+
+    <div class="pl-card p-5 bg-[#FBF8F3] flex flex-wrap items-center justify-between gap-3 text-xs">
+      <div class="flex flex-wrap gap-3 font-semibold">
+        {others.map((o) => (
+          <a href={`/alternatives/${o.slug}/`} class="underline text-[#5C544B] hover:text-[#1F1B16]">PantryLabel vs {o.competitor} →</a>
+        ))}
+        <a href="/compare/" class="underline text-[#2F5D50]">Full 5-Tool Comparison →</a>
+      </div>
+      <a href="/studio/" class="pl-btn-primary rounded-lg px-4 py-2 font-bold">Open Free Studio →</a>
+    </div>
+  </article>
+</BaseLayout>

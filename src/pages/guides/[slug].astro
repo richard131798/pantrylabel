@@ -1,0 +1,172 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../config/site';
+import { PILLAR_GUIDES, type PillarGuide } from '../../data/guides';
+
+export function getStaticPaths() {
+  return PILLAR_GUIDES.map((g) => ({
+    params: { slug: g.slug },
+    props: { guide: g, related: PILLAR_GUIDES.filter((x) => x.slug !== g.slug).slice(0, 3) },
+  }));
+}
+
+interface Props {
+  guide: PillarGuide;
+  related: PillarGuide[];
+}
+
+const { guide, related } = Astro.props;
+
+const articleLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: guide.title,
+  description: guide.description,
+  dateModified: guide.updatedAt,
+  author: { '@type': 'Organization', name: SITE.name },
+  publisher: { '@type': 'Organization', name: SITE.name },
+  mainEntityOfPage: `${SITE.url}/guides/${guide.slug}/`,
+};
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'Guides', item: `${SITE.url}/guides/` },
+    { '@type': 'ListItem', position: 3, name: guide.title, item: `${SITE.url}/guides/${guide.slug}/` },
+  ],
+};
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: guide.faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
+const rawShort = guide.title.split(':')[0].split('—')[0].trim();
+const trimmedTitle = rawShort.length > 54 ? rawShort.slice(0, 54).replace(/\s+\S*$/, '').trim() : rawShort;
+const seoTitle = `${trimmedTitle} | PantryLabel`;
+---
+
+<BaseLayout title={seoTitle} description={guide.description} jsonLd={[articleLd, breadcrumbLd, faqLd]}>
+  <article class="mx-auto max-w-3xl px-4 py-10 sm:px-6 space-y-8">
+    <header class="space-y-3 border-b border-[#E5DDD2] pb-6">
+      <nav aria-label="Breadcrumb" class="text-xs text-[#7A6F64]">
+        <a href="/" class="hover:text-[#1F1B16]">Home</a> /
+        <a href="/guides/" class="hover:text-[#1F1B16]">Guides</a> /
+        <span class="text-[#1F1B16] font-semibold">{guide.category}</span>
+      </nav>
+      <div class="flex items-center gap-3 text-xs font-semibold text-[#2F5D50]">
+        <span class="rounded bg-[#F2F7F5] px-2.5 py-0.5">{guide.category}</span>
+        <span class="text-[#7A6F64]">{guide.readTime}</span>
+        <span class="text-[#7A6F64]">Updated {guide.updatedAt}</span>
+      </div>
+      <h1 class="font-editorial text-3xl sm:text-4xl font-bold text-[#1F1B16] leading-tight">{guide.title}</h1>
+      <p class="text-base leading-relaxed text-[#5C544B]">{guide.intro}</p>
+      <div class="mt-2 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#B84323]/25 bg-[#FDF1EC]/80 px-4 py-3 text-xs sm:text-sm">
+        <span class="text-[#1F1B16]">
+          <strong>Build your compliant label in 3 minutes:</strong> Auto-round FDA 2020 Nutrition Facts, flag all 9 allergens &amp; export 300 DPI Avery or thermal PDFs free to preview.
+        </span>
+        <a href="/studio/" class="pl-btn-primary rounded-xl px-4 py-2 text-xs font-bold whitespace-nowrap shrink-0">
+          Open Free Label Studio →
+        </a>
+      </div>
+    </header>
+
+    {guide.table && (
+      <div class="pl-card overflow-x-auto">
+        <div class="border-b border-[#EFE8DE] bg-[#FBF8F3] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-[#5C544B]">
+          {guide.table.caption}
+        </div>
+        <table class="w-full text-left text-xs border-collapse">
+          <thead>
+            <tr class="border-b border-[#E5DDD2] bg-white text-[#1F1B16]">
+              {guide.table.headers.map((h) => <th class="p-3 font-bold">{h}</th>)}
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[#EFE8DE] text-[#5C544B]">
+            {guide.table.rows.map((r) => (
+              <tr>
+                {r.map((cell, ci) => (
+                  <td class:list={['p-3', ci === 0 && 'font-semibold text-[#1F1B16]']}>{cell}</td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    )}
+
+    <div class="space-y-7">
+      {guide.sections.map((sec) => (
+        <section class="space-y-3">
+          <h2 class="font-editorial text-2xl font-bold text-[#1F1B16]">{sec.heading}</h2>
+          {sec.paragraphs.map((p) => (
+            <p class="text-sm sm:text-base leading-relaxed text-[#463F38]">{p}</p>
+          ))}
+          {sec.bullets && (
+            <ul class="list-disc pl-5 space-y-2 text-sm sm:text-base text-[#463F38]">
+              {sec.bullets.map((b) => <li>{b}</li>)}
+            </ul>
+          )}
+        </section>
+      ))}
+    </div>
+
+    <div class="rounded-2xl border border-[#B84323]/25 bg-[#FDF1EC] p-6 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div class="max-w-lg">
+          <div class="font-editorial text-lg font-bold text-[#1F1B16]">Apply These Rules Automatically in PantryLabel Studio</div>
+          <p class="mt-1 text-xs sm:text-sm text-[#5C544B]">
+            Auto-round FDA 21 CFR 101.9 values, flag all 9 allergens including Sesame, and export 300 DPI Avery or thermal PDFs locally in your browser.
+          </p>
+        </div>
+        <a href="/studio/" class="pl-btn-primary rounded-xl px-5 py-2.5 text-xs sm:text-sm font-bold shrink-0">Open Label Studio →</a>
+      </div>
+      <div class="flex flex-wrap gap-x-4 gap-y-1.5 border-t border-[#E5C9BE] pt-3 text-xs font-semibold">
+        <a href="/tools/fda-serving-size-lookup/" class="text-[#2F5D50] underline">FDA RACC Serving Size Table →</a>
+        <a href="/tools/net-weight-converter/" class="text-[#2F5D50] underline">Dual Net Weight Converter →</a>
+        <a href="/tools/ingredient-list-sorter/" class="text-[#2F5D50] underline">Ingredient &amp; Allergen Sorter →</a>
+        <a href="/templates/cookie-label-template/" class="text-[#B84323] underline">Cookie Label Template →</a>
+        <a href="/templates/jam-jar-label-template/" class="text-[#B84323] underline">Jam Jar Template →</a>
+      </div>
+    </div>
+
+    <!-- Official Regulatory References (E-E-A-T) -->
+    <section class="pl-card p-5 bg-[#FBF8F3] space-y-2 text-xs text-[#5C544B]">
+      <h2 class="font-editorial text-base font-bold text-[#1F1B16]">Official U.S. Federal Regulatory References</h2>
+      <ul class="list-disc pl-5 space-y-1">
+        <li><a href="https://www.ecfr.gov/current/title-21/chapter-I/subchapter-B/part-101/subpart-A/section-101.9" target="_blank" rel="noopener noreferrer" class="font-semibold text-[#2F5D50] underline">21 CFR § 101.9 — Nutrition Labeling of Food (eCFR)</a></li>
+        <li><a href="https://www.ecfr.gov/current/title-21/chapter-I/subchapter-B/part-101/subpart-A/section-101.12" target="_blank" rel="noopener noreferrer" class="font-semibold text-[#2F5D50] underline">21 CFR § 101.12 — Reference Amounts Customarily Consumed (RACC)</a></li>
+        <li><a href="https://www.fda.gov/food/nutrition-food-labeling-and-critical-foods/food-allergies" target="_blank" rel="noopener noreferrer" class="font-semibold text-[#2F5D50] underline">FDA Food Allergen Labeling (FALCPA &amp; FASTER Act — Big 9 incl. Sesame)</a></li>
+        <li><a href="https://fdc.nal.usda.gov/" target="_blank" rel="noopener noreferrer" class="font-semibold text-[#2F5D50] underline">USDA FoodData Central — Public-Domain Nutrient Database</a></li>
+      </ul>
+    </section>
+
+    <section class="space-y-3 pt-2">
+      <h2 class="font-editorial text-xl font-bold text-[#1F1B16]">Frequently Asked Questions</h2>
+      {guide.faqs.map((f) => (
+        <div class="pl-card p-5">
+          <h3 class="font-semibold text-sm text-[#1F1B16]">{f.q}</h3>
+          <p class="mt-2 text-sm leading-relaxed text-[#5C544B]">{f.a}</p>
+        </div>
+      ))}
+    </section>
+
+    <section class="pt-6 border-t border-[#E5DDD2]">
+      <h2 class="font-editorial text-lg font-bold text-[#1F1B16] mb-3">More PantryLabel Guides</h2>
+      <div class="grid gap-3 sm:grid-cols-3">
+        {related.map((r) => (
+          <a href={`/guides/${r.slug}/`} class="pl-card p-4 hover:border-[#B84323] transition">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-[#2F5D50]">{r.category}</div>
+            <div class="mt-1 font-semibold text-xs text-[#1F1B16] leading-snug">{r.title}</div>
+          </a>
+        ))}
+      </div>
+    </section>
+  </article>
+</BaseLayout>

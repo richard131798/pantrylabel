@@ -1,0 +1,471 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+import { COTTAGE_FOOD_STATES } from '../data/cottage-food-states';
+import { RECIPE_PRESETS } from '../data/recipe-presets';
+
+const featuredStates = ['texas', 'california', 'florida', 'ohio', 'new-york', 'illinois', 'michigan', 'georgia', 'washington', 'north-carolina', 'tennessee', 'pennsylvania']
+  .map((s) => COTTAGE_FOOD_STATES.find((st) => st.slug === s))
+  .filter(Boolean);
+
+const productJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Product',
+  name: SITE.productName,
+  description: SITE.description,
+  image: `${SITE.url}/og-cover.png`,
+  sku: 'PANTRYLABEL-PRO-LIFETIME',
+  brand: {
+    '@type': 'Brand',
+    name: SITE.name,
+  },
+  offers: {
+    '@type': 'Offer',
+    url: `${SITE.url}/studio/`,
+    priceCurrency: 'USD',
+    price: SITE.priceUsd.toFixed(2),
+    availability: 'https://schema.org/InStock',
+    hasMerchantReturnPolicy: {
+      '@type': 'MerchantReturnPolicy',
+      applicableCountry: 'US',
+      returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
+      merchantReturnDays: 30,
+      returnMethod: 'https://schema.org/ReturnByMail',
+      returnFees: 'https://schema.org/FreeReturn',
+    },
+    shippingDetails: {
+      '@type': 'OfferShippingDetails',
+      shippingRate: {
+        '@type': 'MonetaryAmount',
+        value: '0',
+        currency: 'USD',
+      },
+      deliveryTime: {
+        '@type': 'ShippingDeliveryTime',
+        handlingTime: { '@type': 'QuantitativeValue', minValue: 0, maxValue: 0, unitCode: 'DAY' },
+        transitTime: { '@type': 'QuantitativeValue', minValue: 0, maxValue: 0, unitCode: 'DAY' },
+      },
+      shippingDestination: {
+        '@type': 'DefinedRegion',
+        addressCountry: 'US',
+      },
+    },
+  },
+};
+
+const faqJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: [
+    {
+      '@type': 'Question',
+      name: 'Do cottage food bakers legally need an FDA Nutrition Facts panel?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Most home bakers selling under state Cottage Food laws do not need a black-and-white Nutrition Facts grid unless they make a nutrient or health claim (such as High Protein, Sugar-Free, or Low Fat) or sell to a retailer that requires one. However, every state requires a compliance label with product name, ingredients in descending order by weight, FDA 9 major allergens, dual net weight, producer address, and the state mandatory home-kitchen disclaimer.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'How does PantryLabel compare to ReciPal or Food Label Maker pricing?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'ReciPal charges $29 for a single recipe (with editing locked after 60 days) or $59/month for unlimited access, and Food Label Maker starts around $49/month. PantryLabel runs locally in your browser using public-domain USDA FoodData Central values and offers a one-time $19.90 lifetime unlock for unlimited clean 300 DPI SVG, thermal PDF, and Avery sheet exports.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Does PantryLabel upload my private recipes to a cloud server?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'No. Every ingredient calculation, FDA 21 CFR 101.9 rounding rule, allergen scan, and 300 DPI PDF render happens locally inside your browser. Your recipes stay in your own browser storage and can be exported as plain JSON files at any time.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Which Avery and thermal label sizes are supported out of the box?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'PantryLabel exports multi-up US Letter PDFs aligned for Avery 5163 (2×4 inches, 10-up), Avery 5164 (3⅓×4 inches, 6-up), and Avery 22822 (2×3 inches, 8-up), plus single-label 300 DPI PDFs sized directly for Munbyn, Rollo, and Brother 2×3, 2×4, and 3×4 direct thermal printers.',
+      },
+    },
+  ],
+};
+const homeBreadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'PantryLabel Home', item: `${SITE.url}/` },
+  ],
+};
+---
+
+<BaseLayout
+  title="PantryLabel — FDA Nutrition & Cottage Food Label Studio"
+  description="Create FDA 2020 nutrition labels, 50-state cottage food stickers for Avery & thermal printers, and recipe margins locally in your browser. $19.90 once."
+  jsonLd={[productJsonLd, faqJsonLd, homeBreadcrumbLd]}
+>
+  <!-- Editorial Hero -->
+  <section class="relative overflow-hidden border-b border-[#E5DDD2] bg-[#FBF8F3]">
+    <div class="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:py-16">
+      <div class="grid gap-10 lg:grid-cols-12 items-center">
+        <div class="lg:col-span-7 space-y-5">
+          <div class="inline-flex items-center gap-2 rounded-full border border-[#2F5D50]/25 bg-[#F2F7F5] px-3 py-1 text-xs font-semibold text-[#2F5D50]">
+            <span>USDA FoodData Central • 21 CFR 101.9 Rounding • All 50 States</span>
+          </div>
+          <h1 class="font-editorial text-4xl font-bold tracking-tight text-[#1F1B16] sm:text-5xl leading-[1.1]">
+            FDA Nutrition Labels &amp; Cottage Food Stickers — Without a $59/mo Subscription.
+          </h1>
+          <p class="text-base sm:text-lg leading-relaxed text-[#5C544B] max-w-2xl">
+            Built for cottage bakers, jam makers, hot sauce kitchens, and small-batch food brands. Calculate FDA 2020 Nutrition Facts panels, auto-sort ingredients by weight, catch all 9 major allergens (including Sesame), insert your state’s verbatim home-kitchen disclaimer, and export 300 DPI Avery or Munbyn/Rollo thermal PDFs — <strong>100% locally in your browser</strong>.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <a href="/studio/" class="pl-btn-primary rounded-xl px-5 py-3 text-sm font-bold shadow-sm">
+              Open Free Label Studio →
+            </a>
+            <a href="/studio/?mode=sticker" class="rounded-xl border border-[#1F1B16]/20 bg-white px-5 py-3 text-sm font-semibold text-[#1F1B16] hover:border-[#B84323] hover:text-[#B84323]">
+              50-State Cottage Sticker Mode
+            </a>
+            <a href="/exemption-checker/" class="text-xs font-semibold text-[#2F5D50] underline underline-offset-4 hover:text-[#1F1B16] px-1">
+              Do I even need a Nutrition Panel? →
+            </a>
+          </div>
+
+          <div class="grid grid-cols-3 gap-4 pt-4 border-t border-[#E5DDD2] max-w-lg text-xs">
+            <div>
+              <div class="font-bold text-[#1F1B16] text-base tabular-nums">$19.90 once</div>
+              <div class="text-[#7A6F64]">vs $59/mo ReciPal</div>
+            </div>
+            <div>
+              <div class="font-bold text-[#1F1B16] text-base tabular-nums">50 States + DC</div>
+              <div class="text-[#7A6F64]">Verbatim disclaimers</div>
+            </div>
+            <div>
+              <div class="font-bold text-[#1F1B16] text-base tabular-nums">Zero Cloud</div>
+              <div class="text-[#7A6F64]">Recipes stay on device</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Print Specimen Showcase Card -->
+        <div class="lg:col-span-5">
+          <div class="pl-card pl-paper-grid p-5 shadow-md space-y-4">
+            <div class="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-[#5C544B]">
+              <span>Dual-Mode Print Output</span>
+              <span class="rounded bg-[#2F5D50] px-2 py-0.5 text-[10px] text-white">300 DPI SVG / PDF</span>
+            </div>
+
+            <!-- Authentic Miniature FDA + Sticker Specimen -->
+            <div class="grid grid-cols-12 gap-3 items-start">
+              <a
+                href="/studio/?preset=brown-butter-cookies&mode=nutrition"
+                title="Edit this FDA Nutrition Facts panel live in Studio"
+                class="col-span-5 block rounded border-2 border-[#1F1B16] bg-white p-2.5 text-[#000] font-sans shadow-xs hover:ring-2 hover:ring-[#B84323] hover:ring-offset-1 hover:-translate-y-0.5 transition"
+              >
+                <div class="text-[15px] font-black leading-none tracking-tight border-b border-black pb-1">Nutrition Facts</div>
+                <div class="text-[8px] pt-1">6 servings per container</div>
+                <div class="flex justify-between text-[9px] font-extrabold border-b-4 border-black pb-1">
+                  <span>Serving size</span><span>1 cookie (52g)</span>
+                </div>
+                <div class="flex justify-between items-baseline border-b-2 border-black py-1">
+                  <span class="text-[11px] font-black">Calories</span>
+                  <span class="text-[17px] font-black leading-none">240</span>
+                </div>
+                <div class="space-y-0.5 pt-1 text-[8px]">
+                  <div class="flex justify-between border-b border-black/30"><span><strong>Total Fat</strong> 12g</span><strong>15%</strong></div>
+                  <div class="flex justify-between border-b border-black/30 pl-1.5"><span>Sat. Fat 7g</span><strong>35%</strong></div>
+                  <div class="flex justify-between border-b border-black/30"><span><strong>Sodium</strong> 140mg</span><strong>6%</strong></div>
+                  <div class="flex justify-between border-b border-black/30"><span><strong>Total Carb.</strong> 31g</span><strong>11%</strong></div>
+                  <div class="flex justify-between border-b border-black/30 pl-1.5"><span>Added Sugars 18g</span><strong>36%</strong></div>
+                  <div class="flex justify-between"><span><strong>Protein</strong> 3g</span></div>
+                </div>
+              </a>
+
+              <div class="col-span-7 space-y-2.5">
+                <a
+                  href="/studio/?preset=brown-butter-cookies&mode=sticker"
+                  title="Edit this Cottage Food Sticker live in Studio"
+                  class="block rounded border-2 border-[#1F1B16] bg-white p-3 shadow-xs hover:ring-2 hover:ring-[#2F5D50] hover:ring-offset-1 hover:-translate-y-0.5 transition"
+                >
+                  <div class="text-center font-editorial text-xs font-bold text-[#1F1B16]">Brown Butter Sea Salt Cookies</div>
+                  <div class="text-center text-[8px] uppercase tracking-widest text-[#7A6F64] border-b border-[#1F1B16] pb-1">Hearth &amp; Crumb Bakehouse</div>
+                  <p class="mt-1.5 text-[8px] leading-snug text-[#1F1B16]">
+                    <strong>INGREDIENTS:</strong> Unbleached Wheat Flour, Semi-Sweet Chocolate Chips (Sugar, Chocolate, Cocoa Butter, Soy Lecithin), Unsalted Butter (Cream), Brown Sugar, Cane Sugar, Eggs, Vanilla, Sea Salt.
+                  </p>
+                  <p class="mt-1 text-[8px] font-black text-[#963419]">CONTAINS: Wheat, Soy, Milk, Eggs.</p>
+                  <div class="mt-1.5 rounded bg-[#F5EFE6] px-1.5 py-1 text-[7px] font-bold text-center text-[#1F1B16]">
+                    THIS PRODUCT WAS PRODUCED IN A PRIVATE RESIDENCE THAT IS NOT SUBJECT TO GOVERNMENTAL LICENSING OR INSPECTION.
+                  </div>
+                  <div class="mt-1.5 flex justify-between text-[7.5px] font-bold text-[#1F1B16]">
+                    <span>Austin, TX 78704</span>
+                    <span>Net Wt. 11 oz (312g)</span>
+                  </div>
+                </a>
+
+                <div class="rounded-lg border border-[#E5DDD2] bg-white p-2.5 text-[11px]">
+                  <div class="flex justify-between"><span class="text-[#7A6F64]">COGS / 6-pack bag:</span><strong class="tabular-nums">$3.84</strong></div>
+                  <div class="flex justify-between"><span class="text-[#7A6F64]">Farmers Market ($14):</span><strong class="text-[#2F5D50] tabular-nums">73% margin</strong></div>
+                  <div class="flex justify-between"><span class="text-[#7A6F64]">50% Wholesale ($7):</span><strong class="text-[#2F5D50] tabular-nums">45% margin</strong></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="pt-1 border-t border-[#E5DDD2]/80 text-center">
+              <a href="/studio/?preset=brown-butter-cookies" class="text-[11px] font-semibold text-[#2F5D50] hover:text-[#B84323] transition">
+                Click either label to edit live in Studio →
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 Real Pain Points Solved -->
+  <section class="mx-auto max-w-6xl px-4 py-14 sm:px-6">
+    <div class="max-w-2xl">
+      <h2 class="font-editorial text-2xl sm:text-3xl font-bold text-[#1F1B16]">
+        Three Things Small Food Makers Hate About Existing Label Software
+      </h2>
+      <p class="mt-2 text-sm text-[#5C544B]">
+        We read hundreds of cottage bakery and food science threads before writing a single line of code. Here is what PantryLabel fixes directly.
+      </p>
+    </div>
+
+    <div class="mt-8 grid gap-5 md:grid-cols-3">
+      <article class="pl-card p-6 space-y-2.5">
+        <div class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-[#FDF1EC] text-sm font-bold text-[#B84323]">01</div>
+        <h3 class="font-editorial text-lg font-bold text-[#1F1B16]">No $59/mo Rent on Your Own Recipes</h3>
+        <p class="text-sm leading-relaxed text-[#5C544B]">
+          Cloud tools lock your labels behind recurring $49–$59/month subscriptions or charge $29 per recipe and freeze editing after 60 days. PantryLabel calculates locally in your browser and unlocks unlimited clean exports for <strong>{SITE.priceDisplay} once</strong>.
+        </p>
+      </article>
+
+      <article class="pl-card p-6 space-y-2.5">
+        <div class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-[#F2F7F5] text-sm font-bold text-[#2F5D50]">02</div>
+        <h3 class="font-editorial text-lg font-bold text-[#1F1B16]">Cottage Food Stickers Included, Not an Afterthought</h3>
+        <p class="text-sm leading-relaxed text-[#5C544B]">
+          Stop fighting Canva text boxes every Friday night before the farmers market. Pick your state, and PantryLabel injects the exact statutory home-kitchen wording, sorts ingredients descending by weight, flags Sesame &amp; Tree Nut species, and lays out <strong>Avery 5163/5164/22822</strong> or <strong>Munbyn/Rollo thermal</strong> PDFs.
+        </p>
+      </article>
+
+      <article class="pl-card p-6 space-y-2.5">
+        <div class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-[#F5EFE6] text-sm font-bold text-[#1F1B16]">03</div>
+        <h3 class="font-editorial text-lg font-bold text-[#1F1B16]">Bake Moisture Loss + Custom Supplier Ingredients</h3>
+        <p class="text-sm leading-relaxed text-[#5C544B]">
+          Cookies lose ~12% water weight in the oven; fruit jam loses ~25% in the kettle. Adjust our moisture-loss slider so per-gram calories stay honest, add specialty supplier ingredients in seconds, and verify both farmers market and 50% wholesale margins automatically.
+        </p>
+      </article>
+    </div>
+  </section>
+
+  <!-- Quick Start Presets Showcase -->
+  <section class="border-y border-[#E5DDD2] bg-white py-14">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h2 class="font-editorial text-2xl sm:text-3xl font-bold text-[#1F1B16]">Try a Real Recipe in One Click</h2>
+          <p class="mt-1 text-sm text-[#5C544B]">Open any preset directly in the studio, tweak quantities, and download a free test-print draft immediately.</p>
+        </div>
+        <a href="/studio/" class="text-sm font-semibold text-[#B84323] hover:underline">Open Blank Studio →</a>
+      </div>
+
+      <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        {RECIPE_PRESETS.map((p) => (
+          <a href={`/studio/?preset=${p.id}`} class="group rounded-xl border border-[#E5DDD2] bg-[#FBF8F3] p-4 hover:border-[#B84323] transition flex flex-col justify-between">
+            <div>
+              <span class="inline-block rounded bg-white border border-[#E5DDD2] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#2F5D50]">
+                {p.badge}
+              </span>
+              <h3 class="mt-2 font-editorial text-base font-bold text-[#1F1B16] group-hover:text-[#B84323]">{p.label}</h3>
+              <p class="mt-1.5 text-xs leading-relaxed text-[#5C544B]">{p.summary}</p>
+            </div>
+            <div class="mt-3 text-xs font-bold text-[#B84323]">Load preset →</div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 50-State Cottage Food Law Directory Teaser -->
+  <section class="mx-auto max-w-6xl px-4 py-14 sm:px-6">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div class="max-w-2xl">
+        <h2 class="font-editorial text-2xl sm:text-3xl font-bold text-[#1F1B16]">50-State Cottage Food Label Laws &amp; Disclaimers</h2>
+        <p class="mt-1.5 text-sm text-[#5C544B]">
+          Every state mandates different home-kitchen wording (Texas requires 12pt ALL CAPS; California requires 12pt bold "Made in a Home Kitchen" + county; Ohio requires 10pt bold "This Product is Home Produced."). Pick your state to load the exact text.
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2.5">
+        <a href="/2026-cottage-food-laws-index/" class="rounded-lg border border-[#2F5D50]/30 bg-[#F2F7F5] px-3.5 py-2 text-xs font-bold text-[#2F5D50] hover:border-[#2F5D50] transition">
+          2026 50-State Master Table →
+        </a>
+        <a href="/foods/" class="rounded-lg border border-[#DCD2C4] bg-white px-3.5 py-2 text-xs font-semibold text-[#1F1B16] hover:border-[#B84323] hover:text-[#B84323] transition">
+          30 State × Food Guides →
+        </a>
+        <a href="/states/" class="pl-btn-sage rounded-lg px-4 py-2 text-xs font-bold">Browse All 50 States + DC →</a>
+      </div>
+    </div>
+
+    <div class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      {featuredStates.map((st) => st && (
+        <a href={`/states/${st.slug}/`} class="pl-card p-4 hover:border-[#B84323] transition group">
+          <div class="flex items-center justify-between">
+            <strong class="font-editorial text-base text-[#1F1B16] group-hover:text-[#B84323]">{st.name}</strong>
+            <span class="rounded bg-[#F5EFE6] px-2 py-0.5 text-[10px] font-bold text-[#5C544B]">{st.abbr}</span>
+          </div>
+          <div class="mt-1 text-xs font-semibold text-[#2F5D50]">{st.salesCap}</div>
+          <p class="mt-1.5 text-[11px] text-[#6E6459] line-clamp-2">“{st.disclaimerText}”</p>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <!-- Category Templates & Free FDA Micro-Tools -->
+  <section class="border-t border-[#E5DDD2] bg-[#FBF8F3] py-14">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div class="max-w-2xl">
+          <h2 class="font-editorial text-2xl sm:text-3xl font-bold text-[#1F1B16]">Product Label Templates &amp; Free FDA Compliance Tools</h2>
+          <p class="mt-1.5 text-sm text-[#5C544B]">
+            Start from a category-specific FDA packaging checklist or use our quick browser calculators for dual net weight and descending ingredient order.
+          </p>
+        </div>
+        <a href="/studio/" class="pl-btn-primary rounded-lg px-4 py-2 text-xs font-bold">Open Full Studio →</a>
+      </div>
+
+      <div class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <a href="/templates/cookie-label-template/" class="pl-card p-4 bg-white hover:border-[#B84323] transition group">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-[#B84323]">Bakery • Avery 5163 / 2×4"</div>
+          <h3 class="mt-1 font-editorial text-base font-bold text-[#1F1B16] group-hover:text-[#B84323]">Cookie Bag Label Template →</h3>
+          <p class="mt-1 text-xs text-[#5C544B]">Sub-ingredient breakdown for chocolate chips, Wheat/Egg/Milk/Soy allergens &amp; moisture loss.</p>
+        </a>
+        <a href="/templates/jam-jar-label-template/" class="pl-card p-4 bg-white hover:border-[#B84323] transition group">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-[#B84323]">Preserves • Avery 22807 / 2×3"</div>
+          <h3 class="mt-1 font-editorial text-base font-bold text-[#1F1B16] group-hover:text-[#B84323]">Jam &amp; Jelly Jar Label Template →</h3>
+          <p class="mt-1 text-xs text-[#5C544B]">2" round jar lid sizing, Added Sugars math, and high-acid cottage food rules.</p>
+        </a>
+        <a href="/templates/sourdough-bread-label/" class="pl-card p-4 bg-white hover:border-[#B84323] transition group">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-[#B84323]">Artisan Loaf • 3.33×4" Combo</div>
+          <h3 class="mt-1 font-editorial text-base font-bold text-[#1F1B16] group-hover:text-[#B84323]">Sourdough Bread Label Template →</h3>
+          <p class="mt-1 text-xs text-[#5C544B]">Starter sub-ingredients, 15% bake-off loss, and Sesame/Wheat allergen callouts.</p>
+        </a>
+        <a href="/templates/hot-sauce-nutrition-label/" class="pl-card p-4 bg-white hover:border-[#B84323] transition group">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-[#B84323]">Woozy Bottle • Tabular 1 tsp</div>
+          <h3 class="mt-1 font-editorial text-base font-bold text-[#1F1B16] group-hover:text-[#B84323]">Hot Sauce Nutrition Label →</h3>
+          <p class="mt-1 text-xs text-[#5C544B]">5 mL RACC serving rules, dual fl oz / mL net volume, and acidified food pH notes.</p>
+        </a>
+        <a href="/templates/granola-bag-label/" class="pl-card p-4 bg-white hover:border-[#B84323] transition group">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-[#B84323]">Stand-Up Pouch • 4×6" Combo</div>
+          <h3 class="mt-1 font-editorial text-base font-bold text-[#1F1B16] group-hover:text-[#B84323]">Granola Bag Label Template →</h3>
+          <p class="mt-1 text-xs text-[#5C544B]">Tree-nut naming (Almonds, Pecans, Coconut), 55g RACC, and maple Added Sugars.</p>
+        </a>
+        <a href="/templates/honey-label-requirements/" class="pl-card p-4 bg-white hover:border-[#B84323] transition group">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-[#B84323]">Single-Ingredient • FDA Honey Rule</div>
+          <h3 class="mt-1 font-editorial text-base font-bold text-[#1F1B16] group-hover:text-[#B84323]">Raw Honey Label Requirements →</h3>
+          <p class="mt-1 text-xs text-[#5C544B]">Sold by weight (oz/g) not fl oz, FDA † Added Sugars footnote &amp; infant warning.</p>
+        </a>
+      </div>
+
+      <div class="mt-5 grid gap-3 sm:grid-cols-3">
+        <a href="/tools/net-weight-converter/" class="pl-card p-4 bg-white border-l-4 border-l-[#2F5D50] hover:border-[#B84323] transition flex flex-col justify-between gap-2">
+          <div>
+            <div class="text-[10px] font-bold uppercase tracking-wider text-[#2F5D50]">Free Micro-Tool</div>
+            <strong class="font-editorial text-base text-[#1F1B16]">FDA Dual Net Weight Converter</strong>
+            <p class="mt-1 text-xs text-[#5C544B]">21 CFR 101.7 oz/lb/g/fl oz/mL formatting + minimum PDP print height.</p>
+          </div>
+          <span class="text-xs font-bold text-[#B84323]">Open Tool →</span>
+        </a>
+        <a href="/tools/ingredient-list-sorter/" class="pl-card p-4 bg-white border-l-4 border-l-[#2F5D50] hover:border-[#B84323] transition flex flex-col justify-between gap-2">
+          <div>
+            <div class="text-[10px] font-bold uppercase tracking-wider text-[#2F5D50]">Free Micro-Tool</div>
+            <strong class="font-editorial text-base text-[#1F1B16]">Ingredient Sorter &amp; 9-Allergen Scan</strong>
+            <p class="mt-1 text-xs text-[#5C544B]">Sort descending by weight, apply the 2% rule, and auto-flag the Big 9.</p>
+          </div>
+          <span class="text-xs font-bold text-[#B84323]">Open Tool →</span>
+        </a>
+        <a href="/tools/fda-serving-size-lookup/" class="pl-card p-4 bg-white border-l-4 border-l-[#2F5D50] hover:border-[#B84323] transition flex flex-col justify-between gap-2">
+          <div>
+            <div class="text-[10px] font-bold uppercase tracking-wider text-[#2F5D50]">Free Micro-Tool</div>
+            <strong class="font-editorial text-base text-[#1F1B16]">FDA RACC Serving Size Lookup</strong>
+            <p class="mt-1 text-xs text-[#5C544B]">Search 30 official 21 CFR 101.12 bakery &amp; pantry RACC gram weights.</p>
+          </div>
+          <span class="text-xs font-bold text-[#B84323]">Open Tool →</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pricing & Honest Comparison Strip -->
+  <section class="border-t border-[#E5DDD2] bg-white py-14">
+    <div class="mx-auto max-w-5xl px-4 sm:px-6">
+      <div class="text-center max-w-2xl mx-auto">
+        <h2 class="font-editorial text-2xl sm:text-3xl font-bold text-[#1F1B16]">Simple Pricing: Free to Calculate, {SITE.priceDisplay} Once to Print Clean</h2>
+        <p class="mt-2 text-sm text-[#5C544B]">
+          Test your label fit on your actual cookie bag or mason jar with our free draft download first. Upgrade only when you are ready for clean 300 DPI press files.
+        </p>
+      </div>
+
+      <div class="mt-8 grid gap-6 md:grid-cols-2">
+        <div class="pl-card p-6 bg-[#FBF8F3] space-y-4">
+          <div class="flex items-baseline justify-between">
+            <h3 class="font-editorial text-xl font-bold text-[#1F1B16]">Free Studio</h3>
+            <span class="text-2xl font-bold text-[#1F1B16]">$0</span>
+          </div>
+          <ul class="space-y-2 text-sm text-[#5C544B]">
+            <li>✓ Unlimited USDA ingredient lookups &amp; custom ingredients</li>
+            <li>✓ Official FDA 21 CFR 101.9 rounding &amp; 9-allergen scan</li>
+            <li>✓ All 50-state Cottage Food disclaimers &amp; exemption checker</li>
+            <li>✓ Full batch cost, retail &amp; 50% wholesale margin calculator</li>
+            <li>✓ Free watermarked test-print PNG download</li>
+          </ul>
+          <a href="/studio/" class="block w-full text-center rounded-xl border border-[#1F1B16] bg-white px-4 py-2.5 text-sm font-bold text-[#1F1B16] hover:bg-[#1F1B16] hover:text-white transition">
+            Start Free in Browser →
+          </a>
+        </div>
+
+        <div class="rounded-2xl border-2 border-[#B84323] bg-white p-6 shadow-md space-y-4">
+          <div class="flex items-baseline justify-between">
+            <div>
+              <span class="rounded-full bg-[#FDF1EC] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#B84323]">One-Time • No Subscription</span>
+              <h3 class="mt-1 font-editorial text-xl font-bold text-[#1F1B16]">PantryLabel Pro</h3>
+            </div>
+            <div class="text-right">
+              <span class="text-3xl font-bold text-[#B84323]">{SITE.priceDisplay}</span>
+              <span class="block text-[11px] text-[#7A6F64]">pay once, use forever</span>
+            </div>
+          </div>
+          <ul class="space-y-2 text-sm text-[#1F1B16]">
+            <li>✓ <strong>Clean watermark-free Vector SVG</strong> (Canva, Illustrator, Sticker Mule)</li>
+            <li>✓ <strong>300 DPI Thermal PDFs</strong> (Munbyn / Rollo 2×3, 2×4, 3.33×4 &amp; 4×6 Combo)</li>
+            <li>✓ <strong>Multi-up Avery Sheets</strong> (5163 10-up, 5164 6-up, 22822 8-up, 22807 2" lid)</li>
+            <li>✓ Unlimited SKUs, JSON backups &amp; 30-day no-hassle refund</li>
+          </ul>
+          <div class="flex flex-wrap items-center gap-3">
+            <a href="/studio/" class="flex-1 text-center pl-btn-primary rounded-xl px-4 py-2.5 text-sm font-bold">
+              Open Studio &amp; Preview First →
+            </a>
+            <a href="/compare/" class="text-xs font-semibold text-[#5C544B] underline hover:text-[#B84323]">Compare vs ReciPal</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ Section -->
+  <section class="mx-auto max-w-4xl px-4 py-14 sm:px-6">
+    <h2 class="font-editorial text-2xl sm:text-3xl font-bold text-[#1F1B16] text-center">Frequently Asked Questions</h2>
+    <div class="mt-8 space-y-4">
+      {faqJsonLd.mainEntity.map((item) => (
+        <details class="pl-card p-5 group" open>
+          <summary class="cursor-pointer font-semibold text-sm sm:text-base text-[#1F1B16] list-none flex items-center justify-between gap-4">
+            <span>{item.name}</span>
+            <span class="text-[#B84323] text-lg leading-none group-open:rotate-45 transition">+</span>
+          </summary>
+          <p class="mt-3 text-sm leading-relaxed text-[#5C544B]">{item.acceptedAnswer.text}</p>
+        </details>
+      ))}
+    </div>
+  </section>
+</BaseLayout>

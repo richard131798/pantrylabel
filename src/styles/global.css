@@ -1,0 +1,63 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --pl-bg: #FBF8F3;
+    --pl-surface: #FFFFFF;
+    --pl-border: #E5DDD2;
+    --pl-ink: #1F1B16;
+    --pl-muted: #5C544B;
+    --pl-accent: #B84323;
+    --pl-accent-dark: #963419;
+    --pl-sage: #2F5D50;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--pl-bg);
+    color: var(--pl-ink);
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background-color: var(--pl-bg);
+    color: var(--pl-ink);
+  }
+
+  .font-editorial {
+    font-family: Georgia, "Iowan Old Style", "Palatino Linotype", "Times New Roman", serif;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.pl-card {
+  background: #FFFFFF;
+  border: 1px solid #E5DDD2;
+  border-radius: 0.875rem;
+}
+
+.pl-btn-primary {
+  background: #B84323;
+  color: #FFFFFF;
+  transition: background-color 150ms ease, transform 120ms ease;
+}
+.pl-btn-primary:hover {
+  background: #963419;
+}
+
+.pl-btn-sage {
+  background: #2F5D50;
+  color: #FFFFFF;
+  transition: background-color 150ms ease;
+}
+.pl-btn-sage:hover {
+  background: #23473D;
+}
+
+.pl-paper-grid {
+  background-image: radial-gradient(#D8CEC0 0.85px, transparent 0.85px);
+  background-size: 18px 18px;
+}

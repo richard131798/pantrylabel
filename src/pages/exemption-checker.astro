@@ -1,0 +1,264 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'FDA Small Business Exemption Checker', item: `${SITE.url}/exemption-checker/` },
+  ],
+};
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: [
+    {
+      '@type': 'Question',
+      name: 'What cancels the FDA Small Business Nutrition Labeling Exemption?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Making ANY nutrient content claim (such as Low Sugar, High Protein, Fat Free, Keto-Friendly, or Good Source of Fiber) or health claim on your label, website, or packaging immediately voids the FDA small business exemption and requires a full Nutrition Facts panel.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Do businesses under $50,000 in annual food sales have to file with FDA FIS?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Under 21 CFR 101.9(j)(1), small businesses with annual gross food sales to consumers of $50,000 or less (or total gross sales of all products of $500,000 or less) qualify automatically without filing an annual notice — provided they make zero nutrient or health claims. Businesses above that threshold but with fewer than 100 FTE employees and fewer than 100,000 U.S. units sold per product must file annually through FDA Industry Systems (FIS).',
+      },
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title="FDA Small Business Nutrition Exemption Checker (2026) | PantryLabel"
+  description="30-second self-check for FDA 21 CFR 101.9(j)(1) & 101.9(j)(18) small business nutrition exemptions. See if you can skip Nutrition Facts or file on FIS."
+  jsonLd={[breadcrumbLd, faqLd]}
+>
+  <section class="border-b border-[#E5DDD2] bg-white py-10">
+    <div class="mx-auto max-w-4xl px-4 sm:px-6">
+      <nav aria-label="Breadcrumb" class="text-xs text-[#7A6F64] mb-3">
+        <a href="/" class="hover:text-[#1F1B16]">Home</a> / <span class="text-[#1F1B16] font-semibold">FDA Exemption Checker</span>
+      </nav>
+      <div class="inline-flex rounded-full bg-[#F2F7F5] border border-[#2F5D50]/25 px-3 py-1 text-xs font-semibold text-[#2F5D50]">
+        21 CFR 101.9(j)(1) &amp; 101.9(j)(18) Interactive Self-Check
+      </div>
+      <h1 class="mt-3 font-editorial text-3xl sm:text-4xl font-bold text-[#1F1B16]">
+        Do You Actually Need an FDA Nutrition Facts Panel?
+      </h1>
+      <p class="mt-3 text-sm sm:text-base leading-relaxed text-[#5C544B]">
+        Before paying $59/month for nutrition software or $1,000 for lab testing, answer five factual questions about your food business. Many cottage bakers and small-batch food brands qualify for either an <strong>automatic federal exemption</strong> or the annual <strong>FDA Low-Volume Small Business Exemption (SBNLE)</strong>.
+      </p>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-4xl px-4 py-10 sm:px-6 space-y-8">
+    <div class="pl-card p-6 space-y-5">
+      <h2 class="font-editorial text-xl font-bold text-[#1F1B16]">5-Question Eligibility Check</h2>
+
+      <div class="space-y-4 text-sm">
+        <div class="rounded-xl border border-[#EAE2D7] bg-[#FBF8F3] p-4">
+          <div class="font-semibold text-[#1F1B16]">1. Will your label or packaging make ANY nutrient or health claim?</div>
+          <p class="text-xs text-[#6E6459] mt-0.5">Examples: "High Protein", "Low Sugar", "Sugar-Free", "Low Sodium", "Good Source of Fiber", "Heart Healthy", or "Low Calorie".</p>
+          <div class="mt-2.5 flex gap-3">
+            <label class="inline-flex items-center gap-2 cursor-pointer"><input type="radio" name="q_claims" value="no" checked class="accent-[#B84323]" /> No claims</label>
+            <label class="inline-flex items-center gap-2 cursor-pointer"><input type="radio" name="q_claims" value="yes" class="accent-[#B84323]" /> Yes, we make a claim</label>
+          </div>
+        </div>
+
+        <div class="rounded-xl border border-[#EAE2D7] bg-[#FBF8F3] p-4">
+          <div class="font-semibold text-[#1F1B16]">2. Are your annual gross food sales to consumers $50,000 or less (or total all-product sales ≤ $500,000)?</div>
+          <div class="mt-2.5 flex gap-3">
+            <label class="inline-flex items-center gap-2 cursor-pointer"><input type="radio" name="q_sales" value="under50k" checked class="accent-[#B84323]" /> Yes (≤ $50,000 food sales)</label>
+            <label class="inline-flex items-center gap-2 cursor-pointer"><input type="radio" name="q_sales" value="over50k" class="accent-[#B84323]" /> No (over $50,000)</label>
+          </div>
+        </div>
+
+        <div class="rounded-xl border border-[#EAE2D7] bg-[#FBF8F3] p-4">
+          <div class="font-semibold text-[#1F1B16]">3. Does your company employ fewer than 100 full-time equivalent (FTE) employees?</div>
+          <div class="mt-2.5 flex gap-3">
+            <label class="inline-flex items-center gap-2 cursor-pointer"><input type="radio" name="q_fte" value="under100" checked class="accent-[#B84323]" /> Yes (&lt; 100 FTE)</label>
+            <label class="inline-flex items-center gap-2 cursor-pointer"><input type="radio" name="q_fte" value="over100" class="accent-[#B84323]" /> No (100+ FTE)</label>
+          </div>
+        </div>
+
+        <div class="rounded-xl border border-[#EAE2D7] bg-[#FBF8F3] p-4">
+          <div class="font-semibold text-[#1F1B16]">4. Will you sell fewer than 100,000 units of this specific product in the U.S. over 12 months?</div>
+          <div class="mt-2.5 flex gap-3">
+            <label class="inline-flex items-center gap-2 cursor-pointer"><input type="radio" name="q_units" value="under100k" checked class="accent-[#B84323]" /> Yes (&lt; 100,000 units/yr)</label>
+            <label class="inline-flex items-center gap-2 cursor-pointer"><input type="radio" name="q_units" value="over100k" class="accent-[#B84323]" /> No (100,000+ units/yr)</label>
+          </div>
+        </div>
+
+        <div class="rounded-xl border border-[#EAE2D7] bg-[#FBF8F3] p-4">
+          <div class="font-semibold text-[#1F1B16]">5. Does your wholesale buyer, grocery chain, or Amazon Grocery category require a Nutrition Facts panel anyway?</div>
+          <div class="mt-2.5 flex gap-3">
+            <label class="inline-flex items-center gap-2 cursor-pointer"><input type="radio" name="q_buyer" value="no" checked class="accent-[#B84323]" /> No (farmers market / DTC / flexible)</label>
+            <label class="inline-flex items-center gap-2 cursor-pointer"><input type="radio" name="q_buyer" value="yes" class="accent-[#B84323]" /> Yes, buyer requires it</label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Verdict Box -->
+      <div id="exemption-result" class="rounded-xl border-2 p-5 transition"></div>
+    </div>
+
+    <!-- Educational Breakdown -->
+    <div class="pl-card p-6 space-y-4 text-sm leading-relaxed text-[#5C544B]">
+      <h2 class="font-editorial text-xl font-bold text-[#1F1B16]">What Remains Mandatory Even When You Are Exempt</h2>
+      <p>
+        A common mistake among first-time home bakers and jam makers is assuming "nutrition label exempt" means "no label required." Federal FDA rules and all 50 state Cottage Food statutes still strictly require five core elements on every package:
+      </p>
+      <ul class="list-disc pl-5 space-y-1.5">
+        <li><strong>Statement of Identity</strong> (what the food is — e.g., "Chocolate Chip Cookies").</li>
+        <li><strong>Complete Ingredient Statement</strong> sorted in descending order by weight, including parenthetical sub-ingredients (21 CFR 101.4).</li>
+        <li><strong>FDA 9 Major Allergens</strong> declaration (Milk, Eggs, Fish, Crustacean Shellfish, specific Tree Nuts, Peanuts, Wheat, Soybeans, and Sesame).</li>
+        <li><strong>Net Quantity of Contents</strong> in both US Customary ounces/pounds and metric grams/milliliters.</li>
+        <li><strong>Name &amp; Place of Business</strong> plus your state’s verbatim home-kitchen disclaimer if operating under Cottage Food law.</li>
+      </ul>
+      <p>
+        If your business sells more than $50,000/year in food to consumers (or $500,000+ total across all goods) but remains under 100 FTE employees and 100,000 units per SKU, file your free annual notice electronically through the <strong>FDA Industry Systems (FIS) Small Business Nutrition Labeling Exemption portal</strong> before placing exempt labels into interstate commerce. Keep a PDF copy of your FIS confirmation number with your batch records.
+      </p>
+      <div class="overflow-x-auto rounded-xl border border-[#E5DDD2]">
+        <table class="w-full text-left text-xs border-collapse">
+          <thead>
+            <tr class="border-b border-[#E5DDD2] bg-[#FBF8F3] text-[#1F1B16]">
+              <th class="p-3 font-bold">Exemption Path</th>
+              <th class="p-3 font-bold">Federal Threshold</th>
+              <th class="p-3 font-bold">Annual FDA FIS Filing?</th>
+              <th class="p-3 font-bold">Nutrient Claims Allowed?</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[#EFE8DE] text-[#5C544B]">
+            <tr>
+              <td class="p-3 font-semibold text-[#1F1B16]">Automatic Small Retailer (21 CFR 101.9(j)(1))</td>
+              <td class="p-3">≤ $50,000 food sales (or ≤ $500,000 total)</td>
+              <td class="p-3 font-semibold text-[#2F5D50]">No filing required</td>
+              <td class="p-3">No (voids exemption)</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-semibold text-[#1F1B16]">Low-Volume SBNLE (21 CFR 101.9(j)(18))</td>
+              <td class="p-3">&lt; 100 FTE employees &amp; &lt; 100,000 units/SKU</td>
+              <td class="p-3 font-semibold text-[#B84323]">Yes — file annually on FDA FIS</td>
+              <td class="p-3">No (voids exemption)</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-semibold text-[#1F1B16]">Standard Commercial Packaging</td>
+              <td class="p-3">100+ FTE, 100k+ units, or any health claim</td>
+              <td class="p-3">Not exempt</td>
+              <td class="p-3">Yes (with full 2020 FDA panel)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="pt-2 flex flex-wrap gap-3">
+        <a href="/studio/?mode=sticker" class="pl-btn-primary rounded-lg px-4 py-2.5 text-xs sm:text-sm font-bold">Build Cottage Compliance Sticker →</a>
+        <a href="/studio/?mode=nutrition" class="pl-btn-sage rounded-lg px-4 py-2.5 text-xs sm:text-sm font-bold">Generate FDA 2020 Nutrition Panel →</a>
+        <a href="/states/" class="rounded-lg border border-[#DCD2C4] px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#1F1B16] hover:border-[#B84323]">50-State Laws</a>
+        <a href="/guides/fda-nutrition-facts-rounding-rules-2026/" class="rounded-lg border border-[#DCD2C4] px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#1F1B16] hover:border-[#B84323]">21 CFR 101.9 Rounding Table</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script is:inline>
+  (function () {
+    function getVal(name) {
+      var el = document.querySelector('input[name="' + name + '"]:checked');
+      return el ? el.value : '';
+    }
+    function renderVerdict() {
+      var box = document.getElementById('exemption-result');
+      if (!box) return;
+      var claims = getVal('q_claims');
+      var sales = getVal('q_sales');
+      var fte = getVal('q_fte');
+      var units = getVal('q_units');
+      var buyer = getVal('q_buyer');
+
+      if (claims === 'yes') {
+        box.className = 'rounded-xl border-2 border-[#B84323] bg-[#FDF1EC] p-5';
+        box.innerHTML =
+          '<div class="text-xs font-bold uppercase tracking-wider text-[#B84323]">Nutrition Facts Panel Required</div>' +
+          '<h3 class="mt-1 font-editorial text-lg font-bold text-[#1F1B16]">Nutrient/Health Claims Void the Small Business Exemption</h3>' +
+          '<p class="mt-2 text-xs sm:text-sm text-[#5C544B] leading-relaxed">Under 21 CFR 101.9(j)(18), printing claims like "High Protein", "Low Sugar", or "Keto" triggers mandatory full FDA 2020 Nutrition Facts labeling regardless of company size. Build your FDA panel in PantryLabel Studio in under 3 minutes.</p>' +
+          '<div class="mt-3"><a href="/studio/?mode=nutrition" class="inline-block pl-btn-primary rounded-lg px-4 py-2 text-xs font-bold">Open FDA Nutrition Panel Studio →</a></div>';
+        return;
+      }
+
+      if (buyer === 'yes') {
+        box.className = 'rounded-xl border-2 border-amber-500 bg-amber-50 p-5';
+        box.innerHTML =
+          '<div class="text-xs font-bold uppercase tracking-wider text-amber-800">Commercial Buyer Requirement</div>' +
+          '<h3 class="mt-1 font-editorial text-lg font-bold text-[#1F1B16]">Legally Exempt Possible, But Print a Panel for Your Buyer</h3>' +
+          '<p class="mt-2 text-xs sm:text-sm text-[#5C544B] leading-relaxed">Even when FDA allows a small business exemption, specialty grocers, cafes, and Amazon Grocery routinely require a standard FDA 2020 panel before onboarding. Use PantryLabel to generate a clean 300 DPI vector SVG + PDF for $19.90 once.</p>' +
+          '<div class="mt-3"><a href="/studio/?mode=nutrition" class="inline-block pl-btn-primary rounded-lg px-4 py-2 text-xs font-bold">Generate Wholesale FDA Panel →</a></div>';
+        return;
+      }
+
+      if (sales === 'under50k') {
+        box.className = 'rounded-xl border-2 border-[#2F5D50] bg-[#F2F7F5] p-5';
+        box.innerHTML =
+          '<div class="text-xs font-bold uppercase tracking-wider text-[#2F5D50]">Automatic Exemption Likely (No FIS Filing Needed)</div>' +
+          '<h3 class="mt-1 font-editorial text-lg font-bold text-[#1F1B16]">You Likely Qualify Under 21 CFR 101.9(j)(1)</h3>' +
+          '<p class="mt-2 text-xs sm:text-sm text-[#23473D] leading-relaxed">With ≤ $50,000 in annual food sales to consumers and zero nutrient/health claims, federal law does not require a Nutrition Facts box or an annual FIS filing. You <strong>still must print</strong> a compliant Cottage Food ingredient, allergen, net weight, and state disclaimer label.</p>' +
+          '<div class="mt-3 flex flex-wrap gap-2"><a href="/studio/?mode=sticker" class="inline-block pl-btn-sage rounded-lg px-4 py-2 text-xs font-bold">Build Cottage Compliance Sticker →</a><a href="/states/" class="inline-block rounded-lg border border-[#2F5D50]/30 bg-white px-3.5 py-2 text-xs font-semibold text-[#2F5D50]">Check Your State Law →</a></div>';
+        return;
+      }
+
+      if (fte === 'under100' && units === 'under100k') {
+        box.className = 'rounded-xl border-2 border-[#2F5D50] bg-[#F2F7F5] p-5';
+        box.innerHTML =
+          '<div class="text-xs font-bold uppercase tracking-wider text-[#2F5D50]">Eligible With Annual FDA FIS Notice</div>' +
+          '<h3 class="mt-1 font-editorial text-lg font-bold text-[#1F1B16]">Qualifies for Low-Volume Exemption — File Annual Notice</h3>' +
+          '<p class="mt-2 text-xs sm:text-sm text-[#23473D] leading-relaxed">Because your food sales exceed $50,000/yr but you have fewer than 100 FTE employees and fewer than 100,000 U.S. units per SKU, you may omit the Nutrition Facts panel <strong>only after filing an annual exemption notice</strong> through the FDA Industry Systems (FIS) portal. Or add a voluntary panel to win retail buyers faster.</p>' +
+          '<div class="mt-3 flex flex-wrap gap-2"><a href="/studio/?mode=sticker" class="inline-block pl-btn-sage rounded-lg px-4 py-2 text-xs font-bold">Build Ingredient &amp; Allergen Sticker →</a><a href="/studio/?mode=nutrition" class="inline-block rounded-lg border border-[#2F5D50]/30 bg-white px-3.5 py-2 text-xs font-semibold text-[#2F5D50]">Or Create Voluntary FDA Panel →</a></div>';
+        return;
+      }
+
+      box.className = 'rounded-xl border-2 border-[#B84323] bg-[#FDF1EC] p-5';
+      box.innerHTML =
+        '<div class="text-xs font-bold uppercase tracking-wider text-[#B84323]">FDA Nutrition Facts Panel Required</div>' +
+        '<h3 class="mt-1 font-editorial text-lg font-bold text-[#1F1B16]">Exceeds Small Business Volume Thresholds</h3>' +
+        '<p class="mt-2 text-xs sm:text-sm text-[#5C544B] leading-relaxed">At 100+ FTE employees or 100,000+ annual U.S. units for this SKU, a compliant FDA 2020 Nutrition Facts panel is legally required under 21 CFR 101.9. Build your panel locally in PantryLabel or pair with lab testing for complex fermented/specialty formulations.</p>' +
+        '<div class="mt-3"><a href="/studio/?mode=nutrition" class="inline-block pl-btn-primary rounded-lg px-4 py-2 text-xs font-bold">Open FDA Nutrition Panel Studio →</a></div>';
+    }
+
+    function appendShareBtn() {
+      var box = document.getElementById('exemption-result');
+      if (!box) return;
+      var heading = box.querySelector('h3');
+      var para = box.querySelector('p');
+      var wrap = document.createElement('div');
+      wrap.className = 'mt-3 pt-3 border-t border-black/10 flex flex-wrap items-center justify-between gap-2 text-[11px]';
+      wrap.innerHTML = '<span class="text-[#6E6459]">Need a second opinion from your cottage bakery group or county inspector?</span>' +
+        '<button type="button" id="btn-share-exemption" class="cursor-pointer rounded-md border border-[#1F1B16]/20 bg-white px-2.5 py-1 font-semibold text-[#1F1B16] hover:border-[#B84323]">Copy Result Summary</button>';
+      box.appendChild(wrap);
+      var btn = document.getElementById('btn-share-exemption');
+      if (btn) {
+        btn.addEventListener('click', function () {
+          var summary = 'FDA Small Business Nutrition Exemption Self-Check:\n• Result: ' + (heading ? heading.textContent : '') + '\n• Summary: ' + (para ? para.textContent : '') + '\n• Checked via https://pantrylabel.com/exemption-checker/';
+          navigator.clipboard && navigator.clipboard.writeText(summary).catch(function () {});
+          btn.textContent = 'Copied Summary ✓';
+          setTimeout(function () { btn.textContent = 'Copy Result Summary'; }, 1800);
+        });
+      }
+    }
+
+    function updateAll() {
+      renderVerdict();
+      appendShareBtn();
+    }
+
+    document.querySelectorAll('input[type="radio"]').forEach(function (r) {
+      r.addEventListener('change', updateAll);
+    });
+    updateAll();
+  })();
+</script>

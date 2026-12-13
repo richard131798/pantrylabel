@@ -1,0 +1,103 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+const effectiveDate = 'December 1, 2026';
+---
+
+<BaseLayout
+  title={`Terms of Service | ${SITE.name}`}
+  description={`Terms of Service for ${SITE.name}: cottage food & FDA label license, refunds, user conduct, regulatory disclaimer, and liability limits.`}
+>
+  <article class="mx-auto max-w-3xl px-4 py-12 sm:px-6 space-y-8 text-sm leading-relaxed text-[#463F38]">
+    <header class="border-b border-[#E5DDD2] pb-6 space-y-2">
+      <p class="text-xs font-semibold uppercase tracking-wider text-[#2F5D50]">Legal Agreement</p>
+      <h1 class="font-editorial text-3xl font-bold text-[#1F1B16]">Terms of Service</h1>
+      <p class="text-xs text-[#5C544B]">Effective Date: {effectiveDate} · Applies to {SITE.name} ({SITE.domain})</p>
+    </header>
+
+    <section class="space-y-3">
+      <h2 class="font-editorial text-xl font-bold text-[#1F1B16]">1. Acceptance of Terms</h2>
+      <p>
+        By accessing or using {SITE.name} (<strong>{SITE.domain}</strong>) or purchasing {SITE.productName}, you agree to be bound by these Terms of Service and our{' '}
+        <a href="/privacy/" class="font-semibold text-[#B84323] underline">Privacy Policy</a> and{' '}
+        <a href="/refund/" class="font-semibold text-[#B84323] underline">Refund Policy</a>. If you do not agree with any part of these terms, you must discontinue use of the site immediately.
+      </p>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="font-editorial text-xl font-bold text-[#1F1B16]">2. Service Description &amp; License Grant</h2>
+      <p>
+        {SITE.name} provides browser-based FDA 2020 Nutrition Facts label calculation, 50-state cottage food ingredient sticker formatting, recipe margin costing, and 300 DPI Avery/thermal print export tools. Free watermarked test previews and compliance reference tools are available prior to purchase.
+      </p>
+      <p>
+        A one-time {SITE.priceDisplay} purchase of {SITE.productName} grants you a non-exclusive, non-transferable commercial license to create, edit, print, and apply unlimited food labels for physical products sold by your own bakery, cottage food kitchen, or food brand. You may not resell, sublicense, white-label, or redistribute {SITE.name} templates, layout code, or calculation software as standalone digital templates or competing design tools.
+      </p>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="font-editorial text-xl font-bold text-[#1F1B16]">3. Pricing, Payment &amp; Digital Delivery</h2>
+      <p>
+        All paid passes on {SITE.name} are billed as a single one-time payment of {SITE.priceDisplay} in USD (plus any applicable sales tax/VAT calculated by our payment processor at checkout). There are no recurring subscriptions or automatic renewal charges. Upon successful payment, your clean export unlock code is activated in your browser and delivered to your checkout email address.
+      </p>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="font-editorial text-xl font-bold text-[#1F1B16]">4. Refund &amp; Cancellation Mechanism</h2>
+      <ul class="list-disc pl-5 space-y-2">
+        <li>
+          <strong>14-Day Refund Window (Extended to 30 Days for Pro Unlocks):</strong> If a digital purchase or exported label sheet does not meet your printing or labeling needs, you may request a full refund within <strong>14 calendar days</strong> of purchase (and we honor no-hassle refund requests up to 30 calendar days on {SITE.productName}).
+        </li>
+        <li>
+          <strong>How to Request a Refund:</strong> Email{' '}
+          <a href={`mailto:${SITE.email}`} class="font-semibold text-[#B84323] underline">{SITE.email}</a> with the subject line <em>"Refund Request"</em> along with your order ID or the email address used at checkout.
+        </li>
+        <li>
+          <strong>Processing Timeline &amp; Access Revocation:</strong> Approved refunds are issued within <strong>3–5 business days</strong> back to your original payment method (bank posting times vary by issuer). Once refunded, the associated unlock code is deactivated.
+        </li>
+        <li>
+          <strong>Cancellation Mechanism:</strong> Because {SITE.name} uses one-time purchases rather than recurring subscriptions, you will never be billed again automatically and do not need to cancel a recurring plan. You may stop using the service at any time, clear your local browser recipes, or email{' '}
+          <a href={`mailto:${SITE.email}`} class="font-semibold text-[#B84323] underline">{SITE.email}</a> to request deactivation of your unlock code and deletion of associated support records. See our full{' '}
+          <a href="/refund/" class="font-semibold text-[#B84323] underline">Refund Policy</a> for details.
+        </li>
+      </ul>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="font-editorial text-xl font-bold text-[#1F1B16]">5. User Conduct, Breach &amp; Account / Access Handling</h2>
+      <p>You agree not to use {SITE.name} to:</p>
+      <ul class="list-disc pl-5 space-y-1.5">
+        <li>Create deceptive, misbranded, counterfeit, or unlawful food labels, or intentionally omit known major food allergens.</li>
+        <li>Scrape, reverse-engineer, bypass paywall/unlock mechanisms, or launch automated abusive traffic against our infrastructure.</li>
+        <li>Share, publicly post, or resell single-buyer unlock codes, or initiate fraudulent payment disputes/chargebacks after receiving valid digital goods.</li>
+      </ul>
+      <p>
+        <strong>Enforcement &amp; Handling of Breaches:</strong> If we detect a violation of these Terms, suspected payment fraud, or abuse of unlock codes, {SITE.name} reserves the right to: (a) issue a written notice requiring cure; (b) immediately suspend or permanently revoke the affected unlock code and restrict access to export endpoints; and (c) decline refund eligibility in cases of confirmed fraud, unauthorized redistribution, or chargeback abuse. If you believe an access restriction was applied in error, you may appeal within 14 days by contacting{' '}
+        <a href={`mailto:${SITE.email}`} class="font-semibold text-[#B84323] underline">{SITE.email}</a>.
+      </p>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="font-editorial text-xl font-bold text-[#1F1B16]">6. Disclaimer of Warranties &amp; Limitation of Liability</h2>
+      <p>
+        <strong>No Legal, Food-Safety, or Regulatory Advice:</strong> {SITE.name} provides automated nutrition formatting (based on USDA FoodData Central standard reference tables and user-entered values), FDA 21 CFR 101.9 rounding helpers, and 50-state cottage food reference summaries for convenience only. Nothing on {SITE.name} constitutes formal legal, dietary, laboratory, or regulatory compliance advice. You, as the food producer or cottage food operator, remain solely responsible for verifying that your final printed labels comply with all federal FDA rules, state cottage food laws, county health department rules, allergen declarations (including cross-contact), and exact supplier specifications—and for consulting an accredited food testing lab or food-law attorney where required.
+      </p>
+      <p>
+        <strong>"AS IS" Disclaimer:</strong> To the fullest extent permitted by law, {SITE.name} and all templates, calculators, nutrition tables, and exports are provided on an <strong>"AS IS" and "AS AVAILABLE"</strong> basis without warranties of any kind, whether express, implied, or statutory, including implied warranties of merchantability, fitness for a particular purpose, non-infringement, or uninterrupted availability.
+      </p>
+      <p>
+        <strong>Limitation of Liability:</strong> To the maximum extent permitted by applicable law, in no event shall {SITE.name}, its operators, or its service providers be liable for any indirect, incidental, special, consequential, or punitive damages—including food recalls, allergen incidents, regulatory fines, label printing waste, lost profits, or business interruption—arising out of or related to your use of the service. In all cases, our total aggregate liability for any claim arising under these Terms shall not exceed the total amount you actually paid to {SITE.name} in the <strong>twelve (12) months</strong> immediately preceding the event giving rise to the claim (or {SITE.priceDisplay}, whichever is greater).
+      </p>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="font-editorial text-xl font-bold text-[#1F1B16]">7. Intellectual Property, Updates &amp; Contact</h2>
+      <p>
+        All website software, layout code, original documentation, and branding remain the intellectual property of {SITE.name}. You retain full ownership of your proprietary recipes, ingredient formulas, business name, and brand text entered into the studio.
+      </p>
+      <p>
+        We may update these Terms from time to time to reflect operational, legal, or payment-processing updates; the latest version will always be posted on this page with an updated effective date. These Terms are governed by applicable commercial law without regard to conflict-of-law principles. For any questions, legal notices, or contract inquiries, contact{' '}
+        <a href={`mailto:${SITE.email}`} class="font-semibold text-[#B84323] underline">{SITE.email}</a>.
+      </p>
+    </section>
+  </article>
+</BaseLayout>

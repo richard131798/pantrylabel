@@ -1,0 +1,287 @@
+---
+import '../styles/global.css';
+import { SITE } from '../config/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  canonical?: string;
+  noindex?: boolean;
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+}
+
+const {
+  title = `${SITE.name} — ${SITE.tagline}`,
+  description = SITE.description,
+  canonical,
+  noindex = false,
+  jsonLd,
+} = Astro.props;
+
+const safeDescription =
+  description.length > 158
+    ? description.slice(0, 155).replace(/\s+\S*$/, '').replace(/[,;:\-–—]+$/, '') + '…'
+    : description;
+
+const canonicalUrl = canonical || new URL(Astro.url.pathname, SITE.url).toString();
+const pathname = Astro.url.pathname;
+const jsonLdList = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={safeDescription} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="ai-catalog" href="/.well-known/ai-catalog.json" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={safeDescription} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={`${SITE.url}/og-cover.png`} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={safeDescription} />
+    <meta name="twitter:image" content={`${SITE.url}/og-cover.png`} />
+    {jsonLdList.map((schema) => (
+      <script type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g, '\\u003c')} />
+    ))}
+    <script is:inline>
+      (function () {
+        try {
+          var REF_MAP = {
+            d: 'blog:devto', h: 'blog:hashnode', w: 'blog:wordpress', m: 'blog:medium', r: 'blog:telegraph', c: 'blog:github_gist',
+            p: 'social:pinterest', f: 'social:facebook', t: 'social:tumblr', s: 'social:mastodon', g: 'social:gumroad', l: 'social:linkedin', u: 'social:bluesky', x: 'social:x',
+            y: 'video:youtube', k: 'video:tiktok', i: 'video:instagram', v: 'video:pinterest', b: 'backlink:dir',
+            'chatgpt.com': 'seo:chatgpt', chatgpt: 'seo:chatgpt', 'perplexity.ai': 'seo:perplexity', perplexity: 'seo:perplexity',
+            'claude.ai': 'seo:claude', claude: 'seo:claude', 'gemini.google.com': 'seo:gemini', gemini: 'seo:gemini',
+            'copilot.microsoft.com': 'seo:copilot', copilot: 'seo:copilot',
+            devto: 'blog:devto', hn: 'blog:hashnode', hashnode: 'blog:hashnode', wp: 'blog:wordpress', wordpress: 'blog:wordpress', md: 'blog:medium', medium: 'blog:medium', ss: 'blog:substack', substack: 'blog:substack', blog: 'blog:other',
+            pin: 'social:pinterest', fb: 'social:facebook', facebook: 'social:facebook', pinterest: 'social:pinterest', tb: 'social:tumblr', tumblr: 'social:tumblr', mstd: 'social:mastodon', mastodon: 'social:mastodon', tg: 'social:gumroad', telegram: 'social:telegram', gm: 'social:gumroad', gumroad: 'social:gumroad', li: 'social:linkedin', linkedin: 'social:linkedin', bsky: 'social:bluesky', bluesky: 'social:bluesky', xcom: 'social:x', twitter: 'social:x', social: 'social:other',
+            yt: 'video:youtube', youtube: 'video:youtube', tt: 'video:tiktok', tiktok: 'video:tiktok', ig: 'video:instagram', instagram: 'video:instagram', pinv: 'video:pinterest', video: 'video:other',
+            backlink: 'backlink:dir'
+          };
+          var u = new URL(location.href);
+          var rawRefParam = (u.searchParams.get('r') || u.searchParams.get('ref') || u.searchParams.get('utm_source') || '').toLowerCase().trim();
+          var extRef = '';
+          if (document.referrer) {
+            try {
+              var ru = new URL(document.referrer);
+              var rHost = ru.hostname.toLowerCase().replace(/^www\./, '');
+              var ownH = location.hostname.toLowerCase().replace(/^www\./, '');
+              if (rHost && rHost !== ownH && rHost !== 'localhost' && rHost !== '127.0.0.1') {
+                extRef = document.referrer.slice(0, 140);
+              }
+            } catch (e) {}
+          }
+          var attr = '';
+          if (rawRefParam) {
+            var mapped = REF_MAP[rawRefParam] || '';
+            var postTag = '';
+            if (!mapped) {
+              var m = rawRefParam.match(/^([a-z])(\d+)$/) || rawRefParam.match(/^([a-z0-9_.-]+?)(?:-([a-z0-9]+))?$/);
+              var baseKey = m ? m[1] : rawRefParam;
+              postTag = m && m[2] ? ('#' + m[2]) : '';
+              mapped = REF_MAP[baseKey] || ('social:' + baseKey.slice(0, 20));
+            }
+            attr = mapped + postTag + (extRef ? ('|' + extRef) : '');
+            try { localStorage.setItem('mf_attr', attr.slice(0, 195)); localStorage.setItem('mf_attr_exp', String(Date.now() + 14 * 86400000)); } catch (e) {}
+            try { sessionStorage.setItem('mf_attr', attr.slice(0, 195)); } catch (e) {}
+            u.searchParams.delete('r'); u.searchParams.delete('ref'); u.searchParams.delete('utm_source'); u.searchParams.delete('utm_medium'); u.searchParams.delete('utm_campaign');
+            history.replaceState(null, '', u.pathname + (u.search ? u.search : '') + (u.hash || ''));
+          } else {
+            try { var exp = Number(localStorage.getItem('mf_attr_exp') || 0); if (exp && Date.now() < exp) attr = localStorage.getItem('mf_attr') || ''; } catch (e) {}
+            if (!attr) { try { attr = sessionStorage.getItem('mf_attr') || ''; } catch (e) {} }
+            if (!attr && extRef) {
+              try {
+                var rh = new URL(extRef).hostname.toLowerCase().replace(/^www\./, '');
+                if (/(google\.|bing\.com|duckduckgo\.com|yahoo\.com|yandex\.|baidu\.com|chatgpt\.com|perplexity\.ai|claude\.ai|gemini\.google\.com|copilot\.microsoft\.com|search\.brave\.com|ecosia\.org|kagi\.com)/.test(rh)) attr = 'seo:' + rh + '|落地:' + location.pathname;
+                else if (/(dev\.to|hashnode\.com|medium\.com|wordpress\.com|substack\.com)/.test(rh)) attr = 'blog:' + rh + '|' + extRef;
+                else if (/(youtube\.com|youtu\.be|tiktok\.com|instagram\.com)/.test(rh)) attr = 'video:' + rh + '|' + extRef;
+                else if (/(pinterest\.|tumblr\.com|mastodon|bsky\.app|t\.me|telegram|twitter\.com|x\.com|reddit\.com|quora\.com|facebook\.com|linkedin\.com|gumroad\.com)/.test(rh)) attr = 'social:' + rh + '|' + extRef;
+                else attr = 'backlink:' + rh + '|' + extRef;
+                try { localStorage.setItem('mf_attr', attr.slice(0, 195)); localStorage.setItem('mf_attr_exp', String(Date.now() + 14 * 86400000)); } catch (e) {}
+                try { sessionStorage.setItem('mf_attr', attr.slice(0, 195)); } catch (e) {}
+              } catch (e) {}
+            }
+          }
+          window.__mfAttr = attr;
+          var isAdm = false;
+          try { isAdm = localStorage.getItem('mf_is_admin') === '1'; } catch (e) {}
+          window.__mfIsAdmin = isAdm;
+          var sid = '';
+          try {
+            sid = sessionStorage.getItem('mf_sid') || '';
+            if (!sid) { sid = Math.random().toString(36).slice(2, 10); sessionStorage.setItem('mf_sid', sid); }
+          } catch (e) {}
+          window.__mfSid = sid;
+          if (window.fetch) {
+            var origFetch = window.fetch.bind(window);
+            window.fetch = function (input, init) {
+              try {
+                var urlStr = typeof input === 'string' ? input : (input && input.url) || '';
+                if (urlStr.indexOf('/api/track') !== -1) {
+                  if (isAdm) {
+                    return Promise.resolve(new Response('{"ok":true,"skipped":"admin"}', { status: 200, headers: { 'Content-Type': 'application/json' } }));
+                  }
+                  if (init && typeof init.body === 'string') {
+                    var obj = JSON.parse(init.body);
+                    var changed = false;
+                    if (!obj.referrer && attr) { obj.referrer = attr; changed = true; }
+                    if (!obj.sid && sid) { obj.sid = sid; changed = true; }
+                    if (changed) init = Object.assign({}, init, { body: JSON.stringify(obj) });
+                  }
+                } else if ((urlStr.indexOf('/api/unlock') !== -1 || urlStr.indexOf('/api/submit') !== -1) && init && typeof init.body === 'string') {
+                  var uObj = JSON.parse(init.body);
+                  var uChanged = false;
+                  if (!uObj.referrer && attr) { uObj.referrer = attr; uChanged = true; }
+                  if (!uObj.sid && sid) { uObj.sid = sid; uChanged = true; }
+                  if (uChanged) init = Object.assign({}, init, { body: JSON.stringify(uObj) });
+                }
+              } catch (e) {}
+              return origFetch(input, init);
+            };
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="min-h-screen bg-[#FBF8F3] text-[#1F1B16] antialiased flex flex-col">
+    <header class="sticky top-0 z-40 border-b border-[#E5DDD2] bg-[#FBF8F3]/95 backdrop-blur">
+      <div class="mx-auto flex max-w-6xl items-center justify-between gap-2 sm:gap-4 px-3.5 py-3 sm:px-6">
+        <a href="/" class="flex items-center gap-2 sm:gap-2.5 group shrink-0 min-w-0">
+          <img src="/favicon.svg" alt="" width="32" height="32" class="h-7 w-7 sm:h-8 sm:w-8 rounded-lg shadow-2xs shrink-0" />
+          <div class="leading-tight min-w-0">
+            <span class="block font-editorial text-base sm:text-lg font-bold tracking-tight text-[#1F1B16] group-hover:text-[#B84323] truncate">
+              {SITE.name}
+            </span>
+            <span class="hidden sm:block text-[10px] font-medium uppercase tracking-[0.12em] text-[#7A6F64]">
+              Small-Batch Label Studio
+            </span>
+          </div>
+        </a>
+        <nav aria-label="Primary" class="flex items-center gap-2 sm:gap-5 text-sm font-medium text-[#5C544B] shrink-0">
+          <a href="/states/" class:list={['hidden md:inline hover:text-[#1F1B16]', pathname.startsWith('/states') && 'text-[#B84323] font-semibold']}>
+            50-State Laws
+          </a>
+          <a href="/exemption-checker/" class:list={['hidden lg:inline hover:text-[#1F1B16]', pathname.startsWith('/exemption-checker') && 'text-[#B84323] font-semibold']}>
+            Exemption Check
+          </a>
+          <a href="/compare/" class:list={['hidden md:inline hover:text-[#1F1B16]', pathname.startsWith('/compare') && 'text-[#B84323] font-semibold']}>
+            Compare
+          </a>
+          <a href="/guides/" class:list={['hidden sm:inline hover:text-[#1F1B16]', pathname.startsWith('/guides') && 'text-[#B84323] font-semibold']}>
+            Guides
+          </a>
+          <a
+            href="/studio/"
+            class="pl-btn-primary rounded-lg px-3 sm:px-3.5 py-2 text-xs sm:text-sm font-semibold shadow-2xs whitespace-nowrap"
+          >
+            <span class="sm:hidden">Label Studio →</span>
+            <span class="hidden sm:inline">{SITE.primaryCtaLabel}</span>
+          </a>
+          <details class="relative md:hidden">
+            <summary
+              aria-label="Open navigation menu"
+              class="list-none cursor-pointer rounded-lg border border-[#DCD2C4] bg-white px-2.5 py-1.5 text-sm font-bold text-[#1F1B16] hover:bg-[#F5EFE6] select-none"
+            >
+              ☰
+            </summary>
+            <div class="absolute right-0 mt-2 w-52 rounded-xl border border-[#E5DDD2] bg-white p-2 shadow-xl z-50 flex flex-col gap-0.5 text-sm">
+              <a href="/states/" class="rounded-lg px-3 py-2 font-medium text-[#1F1B16] hover:bg-[#FBF8F3]">50-State Cottage Laws</a>
+              <a href="/exemption-checker/" class="rounded-lg px-3 py-2 font-medium text-[#1F1B16] hover:bg-[#FBF8F3]">FDA Exemption Checker</a>
+              <a href="/compare/" class="rounded-lg px-3 py-2 font-medium text-[#1F1B16] hover:bg-[#FBF8F3]">Compare Software</a>
+              <a href="/guides/" class="rounded-lg px-3 py-2 font-medium text-[#1F1B16] hover:bg-[#FBF8F3]">Labeling Guides</a>
+              <a href="/about/" class="rounded-lg px-3 py-2 font-medium text-[#5C544B] hover:bg-[#FBF8F3]">About &amp; Pricing</a>
+            </div>
+          </details>
+        </nav>
+      </div>
+    </header>
+
+    <main class="flex-1">
+      <slot />
+    </main>
+
+    <footer class="border-t border-[#E5DDD2] bg-white pt-10 pb-8 text-xs text-[#5C544B]">
+      <div class="mx-auto max-w-6xl px-4 sm:px-6">
+        <div class="grid gap-8 sm:grid-cols-2 lg:grid-cols-4 pb-8 border-b border-[#EFE8DE]">
+          <div>
+            <div class="flex items-center gap-2 mb-3">
+              <img src="/favicon.svg" alt="" width="24" height="24" class="h-6 w-6 rounded" />
+              <span class="font-editorial text-base font-bold text-[#1F1B16]">{SITE.name}</span>
+            </div>
+            <p class="leading-relaxed text-[#6E6459]">
+              Browser-local FDA 2020 nutrition panel generator, 50-state cottage food sticker studio, and recipe margin calculator. Independent software — not affiliated with the U.S. FDA.
+            </p>
+          </div>
+          <div>
+            <div class="font-semibold text-[#1F1B16] mb-2.5 uppercase tracking-wider text-[11px]">Tools &amp; Templates</div>
+            <ul class="space-y-2">
+              <li><a href="/studio/" class="hover:text-[#B84323]">FDA &amp; Cottage Label Studio</a></li>
+              <li><a href="/exemption-checker/" class="hover:text-[#B84323]">FDA Small Business Exemption Checker</a></li>
+              <li><a href="/tools/net-weight-converter/" class="hover:text-[#B84323]">Dual Net Weight Converter (oz / g)</a></li>
+              <li><a href="/tools/ingredient-list-sorter/" class="hover:text-[#B84323]">Ingredient Sorter &amp; Allergen Scanner</a></li>
+              <li><a href="/tools/fda-serving-size-lookup/" class="hover:text-[#B84323]">FDA RACC Serving Size Lookup</a></li>
+              <li><a href="/states/" class="hover:text-[#B84323]">50-State Cottage Food Label Laws</a></li>
+            </ul>
+          </div>
+          <div>
+            <div class="font-semibold text-[#1F1B16] mb-2.5 uppercase tracking-wider text-[11px]">Guides &amp; Comparisons</div>
+            <ul class="space-y-2">
+              <li><a href="/alternatives/recipal-alternative/" class="hover:text-[#B84323]">ReciPal Alternative ($19.90 Once)</a></li>
+              <li><a href="/alternatives/food-label-maker-alternative/" class="hover:text-[#B84323]">Food Label Maker Alternative</a></li>
+              <li><a href="/templates/cookie-label-template/" class="hover:text-[#B84323]">Cookie &amp; Jam Jar Label Templates</a></li>
+              <li><a href="/guides/fda-nutrition-facts-rounding-rules-2026/" class="hover:text-[#B84323]">FDA 21 CFR 101.9 Rounding Table</a></li>
+              <li><a href="/guides/print-food-labels-avery-vs-thermal-printer/" class="hover:text-[#B84323]">Avery Sheets vs Thermal Printers</a></li>
+            </ul>
+          </div>
+          <div>
+            <div class="font-semibold text-[#1F1B16] mb-2.5 uppercase tracking-wider text-[11px]">Company & Legal</div>
+            <ul class="space-y-2">
+              <li><a href="/about/" class="hover:text-[#B84323]">About PantryLabel</a></li>
+              <li><a href="/privacy/" class="hover:text-[#B84323]">Privacy Policy (Zero-Upload)</a></li>
+              <li><a href="/terms/" class="hover:text-[#B84323]">Terms & Labeling Disclaimer</a></li>
+              <li><a href="/refund/" class="hover:text-[#B84323]">30-Day Refund Policy</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="mt-6 flex flex-wrap items-center justify-between gap-3 text-[11px] text-[#7A6F64]">
+          <span>© {SITE.year} {SITE.name}. Runs 100% locally in your browser using USDA FoodData Central public reference values.</span>
+          <span>Support: <a href={`mailto:${SITE.email}`} class="underline hover:text-[#1F1B16]">{SITE.email}</a></span>
+        </div>
+      </div>
+    </footer>
+
+    <script is:inline>
+      (function () {
+        if (!location.pathname.startsWith('/admin')) {
+          fetch('/api/track', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            keepalive: true,
+            body: JSON.stringify({ type: 'pageview', path: location.pathname, referrer: window.__mfAttr || '' }),
+          }).catch(function () {});
+        }
+        window.addEventListener('error', function (e) {
+          if (sessionStorage.getItem('mf_err_sent')) return;
+          sessionStorage.setItem('mf_err_sent', '1');
+          fetch('/api/track', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            keepalive: true,
+            body: JSON.stringify({ type: 'js_error', path: location.pathname, meta: String((e && e.message) || 'error').slice(0, 140) }),
+          }).catch(function () {});
+        });
+      })();
+    </script>
+  </body>
+</html>

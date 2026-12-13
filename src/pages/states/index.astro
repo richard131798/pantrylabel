@@ -1,0 +1,172 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../config/site';
+import { COTTAGE_FOOD_STATES } from '../../data/cottage-food-states';
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: '50-State Cottage Food Laws', item: `${SITE.url}/states/` },
+  ],
+};
+
+const statesFaqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: [
+    {
+      '@type': 'Question',
+      name: 'Which U.S. states have no annual sales cap on cottage foods in 2026?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'More than 20 states — including Ohio, Wyoming, North Dakota, Utah, Montana, Maine, Michigan, Pennsylvania, and Missouri — place no hard dollar cap on qualifying cottage food or Food Freedom sales, though individual permit and labeling rules still apply.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'What are the 6 required elements on almost every U.S. cottage food label?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Nearly every state requires: (1) Product name, (2) Descending-weight ingredient list with sub-ingredients, (3) FDA 9 major allergens including Sesame, (4) Dual-unit net weight in oz and grams, (5) Producer name and street address or permit ID, and (6) The exact verbatim state home-kitchen disclaimer.',
+      },
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title="50-State Cottage Food Label Laws & Disclaimers (2026) | PantryLabel"
+  description="2026 reference for all 50 US states + DC cottage food laws, annual sales caps, wholesale rules, and exact home-kitchen disclaimers. Free sticker studio."
+  jsonLd={[breadcrumbLd, statesFaqLd]}
+>
+  <section class="border-b border-[#E5DDD2] bg-white py-10">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6">
+      <nav aria-label="Breadcrumb" class="text-xs text-[#7A6F64] mb-3">
+        <a href="/" class="hover:text-[#1F1B16]">Home</a> / <span class="text-[#1F1B16] font-semibold">50-State Cottage Food Laws</span>
+      </nav>
+      <h1 class="font-editorial text-3xl sm:text-4xl font-bold text-[#1F1B16]">
+        50-State Cottage Food Label Laws &amp; Disclaimers (2026)
+      </h1>
+      <p class="mt-3 max-w-3xl text-sm sm:text-base leading-relaxed text-[#5C544B]">
+        Every U.S. state sets its own annual sales cap, permitted foods, wholesale rules, and exact home-kitchen disclaimer text. Use this reference to verify your state’s labeling requirements, then click into any state to pre-load its verbatim legal wording straight into the PantryLabel Sticker Studio.
+      </p>
+
+      <div class="mt-5 flex flex-wrap items-center gap-3">
+        <input
+          id="state-filter"
+          type="search"
+          placeholder="Filter by state name, abbreviation, or wholesale..."
+          class="w-full max-w-md rounded-lg border border-[#DCD2C4] bg-[#FBF8F3] px-3.5 py-2.5 text-sm focus:border-[#B84323] focus:bg-white focus:outline-none"
+        />
+        <a href="/studio/?mode=sticker" class="pl-btn-primary rounded-lg px-4 py-2.5 text-xs sm:text-sm font-bold whitespace-nowrap">
+          Open 50-State Sticker Studio →
+        </a>
+        <a href="/2026-cottage-food-laws-index/" class="rounded-lg border border-[#1F1B16]/20 bg-white px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-[#1F1B16] hover:border-[#B84323] hover:text-[#B84323] whitespace-nowrap">
+          2026 Master Table (All 50) →
+        </a>
+        <a href="/foods/" class="text-xs font-semibold text-[#2F5D50] underline underline-offset-4 hover:text-[#1F1B16] whitespace-nowrap">
+          30 State × Food Guides →
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-6xl px-4 py-10 sm:px-6 space-y-10">
+    <!-- Quick Side-by-Side Comparison Table for High-Search States -->
+    <div class="pl-card overflow-hidden">
+      <div class="border-b border-[#EFE8DE] bg-[#FBF8F3] px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
+        <h2 class="font-editorial text-lg font-bold text-[#1F1B16]">2026 Snapshot: Top 10 Cottage Food States Side-by-Side</h2>
+        <span class="text-[11px] font-semibold text-[#7A6F64]">Click any state for verbatim wording &amp; 1-click Studio preload</span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs border-collapse">
+          <thead>
+            <tr class="border-b border-[#E5DDD2] bg-white text-[#1F1B16]">
+              <th class="p-3 font-bold">State</th>
+              <th class="p-3 font-bold">Annual Sales Cap</th>
+              <th class="p-3 font-bold">Permit / Training</th>
+              <th class="p-3 font-bold">Wholesale / Retail</th>
+              <th class="p-3 font-bold">Direct Action</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[#EFE8DE] text-[#5C544B]">
+            {['texas', 'california', 'florida', 'ohio', 'new-york', 'illinois', 'michigan', 'georgia', 'pennsylvania', 'north-carolina'].map((slug) => {
+              const s = COTTAGE_FOOD_STATES.find((x) => x.slug === slug);
+              if (!s) return null;
+              return (
+                <tr>
+                  <td class="p-3 font-bold text-[#1F1B16]"><a href={`/states/${s.slug}/`} class="hover:text-[#B84323] underline">{s.name} ({s.abbr})</a></td>
+                  <td class="p-3 font-semibold text-[#2F5D50]">{s.salesCap}</td>
+                  <td class="p-3">{s.permitRequired}</td>
+                  <td class="p-3">{s.allowsWholesale}</td>
+                  <td class="p-3 whitespace-nowrap"><a href={`/studio/?state=${s.slug}&mode=sticker`} class="font-semibold text-[#B84323] hover:underline">Load Sticker →</a></td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="state-grid" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {COTTAGE_FOOD_STATES.map((st) => (
+        <article
+          data-search={`${st.name} ${st.abbr} ${st.salesCap} ${st.allowsWholesale} ${st.programName}`.toLowerCase()}
+          class="state-card pl-card p-5 flex flex-col justify-between hover:border-[#B84323] transition"
+        >
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="font-editorial text-lg font-bold text-[#1F1B16]">
+                <a href={`/states/${st.slug}/`} class="hover:text-[#B84323]">{st.name}</a>
+              </h2>
+              <span class="rounded bg-[#F5EFE6] px-2 py-0.5 text-xs font-bold text-[#5C544B]">{st.abbr}</span>
+            </div>
+            <div class="mt-1.5 text-xs font-semibold text-[#2F5D50]">Sales Cap: {st.salesCap}</div>
+            <div class="mt-1 text-[11px] text-[#6E6459]">Wholesale: {st.allowsWholesale}</div>
+            <blockquote class="mt-3 rounded-lg bg-[#FBF8F3] border border-[#EAE2D7] p-2.5 text-[11px] font-mono text-[#1F1B16] leading-relaxed">
+              “{st.disclaimerText}”
+            </blockquote>
+          </div>
+          <div class="mt-4 flex items-center justify-between gap-2 pt-3 border-t border-[#F0E9DF] text-xs font-semibold">
+            <a href={`/states/${st.slug}/`} class="text-[#1F1B16] hover:text-[#B84323]">Read rules →</a>
+            <a href={`/studio/?state=${st.slug}&mode=sticker`} class="text-[#B84323] hover:underline">Load in Studio →</a>
+          </div>
+        </article>
+      ))}
+    </div>
+
+    <div class="mt-12 pl-card p-6 bg-white space-y-3 text-sm text-[#5C544B]">
+      <h2 class="font-editorial text-xl font-bold text-[#1F1B16]">Universal 6-Element Cottage Food Label Standard</h2>
+      <p>
+        While state-specific disclaimer wording and sales caps vary widely — from uncapped Food Freedom states like Wyoming, Ohio, and Missouri to tiered permits like California Class A/B ($75,000 / $150,000) — almost every U.S. health department checks the exact same six elements on every jar, bag, or bakery box:
+      </p>
+      <ol class="list-decimal pl-5 space-y-1.5">
+        <li><strong>Common Product Name</strong> (Statement of Identity) clearly visible on the front or top panel.</li>
+        <li><strong>Descending Ingredient List by Weight</strong> including parenthetical sub-ingredients for compound ingredients like butter, chocolate chips, or spice mixes (21 CFR 101.4).</li>
+        <li><strong>FDA 9 Major Allergens</strong> declared immediately below the ingredient list: Milk, Eggs, Fish, Crustacean Shellfish, Tree Nuts (with specific species such as Almonds or Pecans), Peanuts, Wheat, Soy, and <strong>Sesame</strong> (mandatory under the FASTER Act since January 2023).</li>
+        <li><strong>Dual-Unit Net Weight</strong> showing both US Customary ounces/pounds and metric grams (e.g., <code>Net Wt. 8 oz (227g)</code>) per the Fair Packaging and Labeling Act.</li>
+        <li><strong>Producer Name &amp; Physical Street Address</strong> (or state-issued registration/permit ID where your state permits privacy substitution).</li>
+        <li><strong>Exact State-Mandatory Home-Kitchen Disclaimer</strong> printed in the required point size (often 10pt–12pt, and ALL CAPS in states like Texas, Georgia, South Carolina, Virginia, and Washington).</li>
+      </ol>
+      <p class="text-xs text-[#7A6F64] pt-2">
+        <em>Reference disclaimer: State cottage food statutes are updated periodically by state legislatures and health departments. Always confirm final county-level permit rules with your state agency before commercial print runs.</em>
+      </p>
+    </div>
+  </section>
+</BaseLayout>
+
+<script is:inline>
+  (function () {
+    var inp = document.getElementById('state-filter');
+    if (!inp) return;
+    inp.addEventListener('input', function () {
+      var q = inp.value.trim().toLowerCase();
+      document.querySelectorAll('.state-card').forEach(function (card) {
+        var hay = card.getAttribute('data-search') || '';
+        card.style.display = !q || hay.indexOf(q) !== -1 ? '' : 'none';
+      });
+    });
+  })();
+</script>

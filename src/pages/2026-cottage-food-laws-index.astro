@@ -1,0 +1,554 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+import { COTTAGE_FOOD_STATES, type CottageFoodState } from '../data/cottage-food-states';
+import { FOOD_CATEGORIES } from '../data/stateFoodCombos';
+
+function parseCapSortValue(salesCap: string): number {
+  const lower = salesCap.toLowerCase();
+  if (lower.startsWith('no annual sales cap') || lower.includes('uncapped') || lower.startsWith('no cap')) {
+    return 999999999;
+  }
+  const matches = [...salesCap.matchAll(/\$([0-9,]+)(k)?/gi)];
+  if (!matches.length) return 0;
+  let maxVal = 0;
+  for (const m of matches) {
+    const num = Number(m[1].replace(/,/g, '')) * (m[2] ? 1000 : 1);
+    if (num > maxVal) maxVal = num;
+  }
+  return maxVal;
+}
+
+function isUncapped(s: CottageFoodState): boolean {
+  const l = s.salesCap.toLowerCase();
+  return l.startsWith('no annual sales cap') || l.startsWith('no cap');
+}
+
+function isWholesaleYes(s: CottageFoodState): boolean {
+  return s.allowsWholesale.toLowerCase().startsWith('yes');
+}
+
+function isNoPermit(s: CottageFoodState): boolean {
+  const l = s.permitRequired.toLowerCase();
+  return (
+    l.startsWith('no permit') ||
+    l.startsWith('no license') ||
+    l.startsWith('no state permit') ||
+    l.startsWith('none under')
+  );
+}
+
+function isAllCapsDisclaimer(s: CottageFoodState): boolean {
+  const letters = s.disclaimerText.replace(/[^a-zA-Z]/g, '');
+  return letters.length > 10 && letters === letters.toUpperCase();
+}
+
+const enrichedStates = COTTAGE_FOOD_STATES.map((st) => ({
+  ...st,
+  capSort: parseCapSortValue(st.salesCap),
+  uncapped: isUncapped(st),
+  wholesale: isWholesaleYes(st),
+  noPermit: isNoPermit(st),
+  allCaps: isAllCapsDisclaimer(st),
+  cleanPermit: st.permitRequired.replace(/\s*—\s*/g, ': '),
+  cleanWholesale: st.allowsWholesale.replace(/\s*—\s*/g, ': '),
+}));
+
+const uncappedCount = enrichedStates.filter((s) => s.uncapped).length;
+const cappedCount = enrichedStates.length - uncappedCount;
+const wholesaleCount = enrichedStates.filter((s) => s.wholesale).length;
+const noPermitCount = enrichedStates.filter((s) => s.noPermit).length;
+const allCapsStates = enrichedStates.filter((s) => s.allCaps);
+
+const datasetLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Dataset',
+  name: '2026 U.S. 50-State Cottage Food Laws & Labeling Index',
+  description:
+    'Structured statutory reference dataset covering all 50 U.S. states and the District of Columbia (51 jurisdictions) with 2026 annual cottage food sales caps, permit and inspection requirements, wholesale eligibility, and verbatim home-kitchen label disclaimers.',
+  url: `${SITE.url}/2026-cottage-food-laws-index/`,
+  datePublished: '2026-01-15',
+  dateModified: '2026-12-01',
+  spatialCoverage: 'United States',
+  temporalCoverage: '2026',
+  creator: {
+    '@type': 'Organization',
+    name: SITE.name,
+    url: SITE.url,
+  },
+  variableMeasured: [
+    'Annual Cottage Food Sales Cap (USD)',
+    'Verbatim Home-Kitchen Label Disclaimer Text',
+    'State Permit, Registration & Kitchen Inspection Requirement',
+    'Online Shipping and Wholesale Retail Eligibility',
+  ],
+  keywords: [
+    '2026 cottage food laws by state',
+    '50 state cottage food sales cap',
+    'home kitchen label disclaimer wording',
+    'FDA 21 CFR 101 cottage food labeling',
+  ],
+};
+
+const articleLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: '2026 50-State Cottage Food Laws & Labeling Index',
+  description:
+    'Complete 2026 comparison of all 50 U.S. states and DC cottage food sales caps, permit requirements, wholesale channels, and verbatim mandatory label disclaimers.',
+  datePublished: '2026-01-15',
+  dateModified: '2026-12-01',
+  author: { '@type': 'Organization', name: SITE.name },
+  publisher: { '@type': 'Organization', name: SITE.name },
+  mainEntityOfPage: `${SITE.url}/2026-cottage-food-laws-index/`,
+};
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: '50-State Cottage Food Laws', item: `${SITE.url}/states/` },
+    { '@type': 'ListItem', position: 3, name: '2026 50-State Laws & Labeling Index', item: `${SITE.url}/2026-cottage-food-laws-index/` },
+  ],
+};
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: [
+    {
+      '@type': 'Question',
+      name: 'How many U.S. states have no annual sales cap on cottage food in 2026?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: `In 2026, ${uncappedCount} U.S. jurisdictions impose no annual gross revenue cap on qualifying cottage food or Food Freedom sales (including Ohio, New York, Pennsylvania, Georgia, North Carolina, Illinois, Missouri, Wyoming, Tennessee, Arkansas, Utah, and Virginia), while ${cappedCount} jurisdictions enforce dollar caps ranging from $10,000 per product in Colorado to $250,000 gross annual sales in Florida.`,
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Which states allow wholesale cottage food sales to coffee shops and grocery stores?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: `Currently ${wholesaleCount} U.S. states explicitly allow wholesale or retail store resale under cottage food or home-processor statutes, including Ohio (no permit), New York (free NYSDAM registration), California (Class B inspected permit up to $150,000), Pennsylvania ($35/yr PDA inspection), North Carolina (free NCDA&CS inspection), Arkansas, Tennessee, Oklahoma, South Carolina, Maine, Maryland, Oregon, Utah, and West Virginia.`,
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Which states strictly require ALL CAPS lettering on the home-kitchen label disclaimer?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: `Five states mandate verbatim ALL CAPS home-kitchen disclaimer text: Texas (12-point ALL CAPS under SB 572/SB 541), Georgia (10-point+ ALL CAPS under GDA Rule 40-7-19), South Carolina (HB 4999), Virginia (VDACS 3.2-5130), and Washington (RCW 69.22). California mandates 12-point bold ("Made in a Home Kitchen"), Michigan mandates 11-point minimum, and Ohio mandates 10-point bold.`,
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'What are the 5 federal FDA elements required alongside every state cottage food disclaimer?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Federal FDA 21 CFR 101 requires five core label elements on packaged foods: (1) Statement of Identity (common food name, 21 CFR 101.3), (2) Net Quantity of Contents in dual U.S. oz and metric grams (21 CFR 101.7), (3) Descending ingredient statement by weight with parenthetical sub-ingredients (21 CFR 101.4), (4) Big 9 Major Food Allergens including Sesame (FALCPA and FASTER Act), and (5) Producer Name and Place of Business (21 CFR 101.5).',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Did Texas raise its cottage food annual sales cap before 2026?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Yes. Under Texas SB 541 (2025), Texas tripled its cottage food gross annual revenue limit from $50,000 to $150,000 and expanded indirect vendor options while keeping the mandatory 12-point ALL CAPS private-residence disclaimer and accredited Basic Food Safety handler certificate.',
+      },
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title="2026 50-State Cottage Food Laws & Label Index | PantryLabel"
+  description="Compare all 50 US states + DC 2026 cottage food sales caps, permit rules, and verbatim home-kitchen label disclaimers in one sortable reference table."
+  jsonLd={[datasetLd, articleLd, breadcrumbLd, faqLd]}
+>
+  <!-- Hero & Benchmark Summary -->
+  <section class="border-b border-[#E5DDD2] bg-white py-10">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6">
+      <nav aria-label="Breadcrumb" class="text-xs text-[#7A6F64] mb-3">
+        <a href="/" class="hover:text-[#1F1B16]">Home</a> /
+        <a href="/states/" class="hover:text-[#1F1B16]">50-State Cottage Food Laws</a> /
+        <span class="text-[#1F1B16] font-semibold">2026 Master Index</span>
+      </nav>
+
+      <div class="inline-flex items-center gap-2 rounded-full border border-[#2F5D50]/25 bg-[#F2F7F5] px-3 py-1 text-xs font-semibold text-[#2F5D50]">
+        <span>Canonical 2026 Benchmark · 50 U.S. States + DC · FDA 21 CFR 101</span>
+      </div>
+
+      <h1 class="mt-3 font-editorial text-3xl sm:text-4xl font-bold text-[#1F1B16] leading-tight">
+        2026 50-State Cottage Food Laws &amp; Labeling Index
+      </h1>
+      <p class="mt-3 max-w-4xl text-sm sm:text-base leading-relaxed text-[#5C544B]">
+        This canonical 2026 reference table compiles the annual sales cap, verbatim home-kitchen disclaimer wording, permit or kitchen inspection rule, and direct guide link for all 50 U.S. states plus the District of Columbia (51 jurisdictions). Every row maps directly to state agricultural or public health statutes and pairs with federal FDA 21 CFR 101 ingredient, allergen, and dual net-weight standards.
+      </p>
+
+      <div class="mt-5 flex flex-wrap items-center gap-3">
+        <a href="/studio/?mode=sticker" class="pl-btn-primary rounded-lg px-4 py-2.5 text-xs sm:text-sm font-bold">
+          Open 50-State Sticker Studio →
+        </a>
+        <a href="/foods/" class="rounded-lg border border-[#1F1B16]/20 bg-[#FBF8F3] px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#1F1B16] hover:border-[#B84323] hover:text-[#B84323]">
+          Browse Top 30 State × Food Guides →
+        </a>
+        <a href="/states/" class="text-xs font-semibold text-[#2F5D50] underline underline-offset-4 hover:text-[#1F1B16]">
+          View Full State Cards Directory →
+        </a>
+      </div>
+
+      <!-- Computed National Stat Strip -->
+      <div class="mt-7 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div class="rounded-xl border border-[#E5DDD2] bg-[#FBF8F3] p-4">
+          <div class="text-2xl font-bold tabular-nums text-[#2F5D50]">{uncappedCount}</div>
+          <div class="mt-0.5 text-xs font-semibold text-[#1F1B16]">Uncapped Jurisdictions</div>
+          <div class="mt-0.5 text-[11px] text-[#6E6459]">No annual gross sales dollar ceiling</div>
+        </div>
+        <div class="rounded-xl border border-[#E5DDD2] bg-[#FBF8F3] p-4">
+          <div class="text-2xl font-bold tabular-nums text-[#B84323]">{cappedCount}</div>
+          <div class="mt-0.5 text-xs font-semibold text-[#1F1B16]">Revenue-Capped States</div>
+          <div class="mt-0.5 text-[11px] text-[#6E6459]">$10k/item (CO) up to $250k (FL)</div>
+        </div>
+        <div class="rounded-xl border border-[#E5DDD2] bg-[#FBF8F3] p-4">
+          <div class="text-2xl font-bold tabular-nums text-[#1F1B16]">{wholesaleCount}</div>
+          <div class="mt-0.5 text-xs font-semibold text-[#1F1B16]">Wholesale-Eligible States</div>
+          <div class="mt-0.5 text-[11px] text-[#6E6459]">Retail store or cafe resale allowed</div>
+        </div>
+        <div class="rounded-xl border border-[#E5DDD2] bg-[#FBF8F3] p-4">
+          <div class="text-2xl font-bold tabular-nums text-[#1F1B16]">{noPermitCount}</div>
+          <div class="mt-0.5 text-xs font-semibold text-[#1F1B16]">Zero-Permit States</div>
+          <div class="mt-0.5 text-[11px] text-[#6E6459]">No state food license or inspection</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Sortable 50-State Master Table -->
+  <section class="mx-auto max-w-6xl px-4 py-10 sm:px-6 space-y-10">
+    <div class="pl-card overflow-hidden">
+      <div class="border-b border-[#E5DDD2] bg-[#FBF8F3] p-4 sm:p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="font-editorial text-xl font-bold text-[#1F1B16]">
+              All 50 U.S. States + DC Cottage Food Statutory Matrix (2026)
+            </h2>
+            <p class="text-xs text-[#6E6459] mt-0.5">
+              Filter by tier or click column headers to sort alphabetically or by annual sales cap. Showing <strong id="visible-count">51</strong> of 51 jurisdictions.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" data-sort="name" class="sort-btn rounded-lg border border-[#DCD2C4] bg-white px-3 py-1.5 text-xs font-semibold text-[#1F1B16] hover:border-[#B84323]">
+              Sort: State (A–Z)
+            </button>
+            <button type="button" data-sort="cap" class="sort-btn rounded-lg border border-[#DCD2C4] bg-white px-3 py-1.5 text-xs font-semibold text-[#1F1B16] hover:border-[#B84323]">
+              Sort: Highest Cap
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <input
+            id="index-search"
+            type="search"
+            placeholder="Search state, statute, disclaimer, or agency (e.g. Texas, $150,000, ALL CAPS)..."
+            class="w-full sm:max-w-sm rounded-lg border border-[#DCD2C4] bg-white px-3 py-2 text-xs text-[#1F1B16] focus:border-[#B84323] focus:outline-none"
+          />
+          <button type="button" data-filter="all" class="filter-pill rounded-full border border-[#B84323] bg-[#FDF1EC] px-3 py-1 text-xs font-semibold text-[#B84323]">
+            All 51
+          </button>
+          <button type="button" data-filter="uncapped" class="filter-pill rounded-full border border-[#DCD2C4] bg-white px-3 py-1 text-xs font-semibold text-[#5C544B] hover:border-[#B84323]">
+            No Sales Cap ({uncappedCount})
+          </button>
+          <button type="button" data-filter="capped" class="filter-pill rounded-full border border-[#DCD2C4] bg-white px-3 py-1 text-xs font-semibold text-[#5C544B] hover:border-[#B84323]">
+            Capped ({cappedCount})
+          </button>
+          <button type="button" data-filter="wholesale" class="filter-pill rounded-full border border-[#DCD2C4] bg-white px-3 py-1 text-xs font-semibold text-[#5C544B] hover:border-[#B84323]">
+            Wholesale Yes ({wholesaleCount})
+          </button>
+          <button type="button" data-filter="nopermit" class="filter-pill rounded-full border border-[#DCD2C4] bg-white px-3 py-1 text-xs font-semibold text-[#5C544B] hover:border-[#B84323]">
+            No Permit ({noPermitCount})
+          </button>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table id="laws-table" class="w-full text-left text-xs border-collapse">
+          <thead>
+            <tr class="border-b border-[#E5DDD2] bg-white text-[#1F1B16]">
+              <th class="p-3 font-bold whitespace-nowrap">State</th>
+              <th class="p-3 font-bold min-w-[165px]">2026 Annual Sales Cap</th>
+              <th class="p-3 font-bold min-w-[290px]">Mandatory Disclaimer Wording / Rule</th>
+              <th class="p-3 font-bold min-w-[210px]">Permit / Registration Requirement</th>
+              <th class="p-3 font-bold whitespace-nowrap">State Guide</th>
+            </tr>
+          </thead>
+          <tbody id="laws-tbody" class="divide-y divide-[#EFE8DE] text-[#5C544B]">
+            {enrichedStates.map((st) => (
+              <tr
+                class="law-row hover:bg-[#FBF8F3]/80 transition"
+                data-name={st.name.toLowerCase()}
+                data-cap={String(st.capSort)}
+                data-uncapped={st.uncapped ? '1' : '0'}
+                data-wholesale={st.wholesale ? '1' : '0'}
+                data-nopermit={st.noPermit ? '1' : '0'}
+                data-search={`${st.name} ${st.abbr} ${st.programName} ${st.salesCap} ${st.disclaimerText} ${st.permitRequired} ${st.agencyName} ${st.allCaps ? 'all caps' : ''}`.toLowerCase()}
+              >
+                <td class="p-3 align-top whitespace-nowrap">
+                  <a href={`/states/${st.slug}/`} class="font-bold text-[#1F1B16] hover:text-[#B84323] underline">
+                    {st.name}
+                  </a>
+                  <span class="ml-1 rounded bg-[#F5EFE6] px-1.5 py-0.5 text-[10px] font-bold text-[#5C544B]">{st.abbr}</span>
+                  <div class="mt-1 text-[10px] text-[#7A6F64] max-w-[145px] whitespace-normal leading-snug">{st.agencyName}</div>
+                </td>
+                <td class="p-3 align-top">
+                  <div class:list={['font-semibold leading-snug', st.uncapped ? 'text-[#2F5D50]' : 'text-[#1F1B16]']}>
+                    {st.salesCap}
+                  </div>
+                  <div class="mt-1 flex flex-wrap gap-1">
+                    {st.uncapped && (
+                      <span class="rounded bg-[#F2F7F5] px-1.5 py-0.5 text-[10px] font-semibold text-[#2F5D50]">Uncapped</span>
+                    )}
+                    {st.wholesale && (
+                      <span class="rounded bg-[#FDF1EC] px-1.5 py-0.5 text-[10px] font-semibold text-[#B84323]">Wholesale Yes</span>
+                    )}
+                  </div>
+                </td>
+                <td class="p-3 align-top">
+                  <code class="block rounded bg-[#FBF8F3] border border-[#EAE2D7] px-2 py-1.5 font-mono text-[11px] text-[#1F1B16] leading-snug">
+                    “{st.disclaimerText}”
+                  </code>
+                  {st.allCaps && (
+                    <span class="mt-1 inline-block rounded bg-[#FEF2F2] px-1.5 py-0.5 text-[10px] font-bold text-[#963419]">
+                      ALL CAPS Required
+                    </span>
+                  )}
+                </td>
+                <td class="p-3 align-top leading-relaxed">
+                  {st.cleanPermit}
+                </td>
+                <td class="p-3 align-top whitespace-nowrap space-y-1.5">
+                  <div>
+                    <a href={`/states/${st.slug}/`} class="font-bold text-[#1F1B16] hover:text-[#B84323] underline">
+                      {st.abbr} Rules →
+                    </a>
+                  </div>
+                  <div>
+                    <a href={`/studio/?state=${st.slug}&mode=sticker`} class="font-semibold text-[#B84323] hover:underline">
+                      Load Sticker →
+                    </a>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Authoritative Compliance Breakdown: Zero-Cap Food Freedom vs Capped States -->
+    <div class="grid gap-6 lg:grid-cols-2">
+      <article class="pl-card p-6 space-y-3 text-sm leading-relaxed text-[#5C544B]">
+        <h2 class="font-editorial text-xl font-bold text-[#1F1B16]">
+          Zero-Cap Food Freedom States vs. Capped Cottage Food States (2026)
+        </h2>
+        <p>
+          U.S. home-food law splits sharply into two regulatory models in 2026. The first group consists of <strong>{uncappedCount} uncapped jurisdictions</strong> that place no annual gross dollar ceiling on compliant homemade foods. Food Freedom states such as <strong>Wyoming (W.S. 11-49-101)</strong>, <strong>North Dakota (HB 1433)</strong>, <strong>Utah (HB 181)</strong>, <strong>Montana (SB 199)</strong>, <strong>Arkansas (Act 1040)</strong>, and <strong>Tennessee (SB 693)</strong> permit broad direct-to-consumer homemade sales without a kitchen inspection, while home-processor states such as <strong>Ohio (ORC 3715.025)</strong>, <strong>New York (1 NYCRR 276.4)</strong>, <strong>Pennsylvania (PDA)</strong>, and <strong>North Carolina (NCDA&amp;CS)</strong> combine uncapped volume with legal wholesale access to grocery stores and cafes.
+        </p>
+        <p>
+          The second group consists of <strong>{cappedCount} revenue-capped jurisdictions</strong> where exceeding the statutory ceiling requires transitioning into a commercial commissary kitchen. Cap sizes vary by a factor of 25x: <strong>Florida (FS 500.80)</strong> leads capped states at <strong>$250,000</strong> gross annual sales with zero permit required, followed by <strong>Texas (SB 541)</strong> at <strong>$150,000</strong> (tripled from $50,000 in 2025) and <strong>California (AB 1616)</strong> at <strong>$75,000</strong> for Class A direct sellers or <strong>$150,000</strong> for Class B wholesale permit holders. Mid-tier states cluster around $50,000 to $78,000 (Minnesota $78,000, Oklahoma $75,000, Kentucky $60,000, Connecticut/Maryland/New Jersey/Oregon/Rhode Island $50,000), while stricter caps sit at $25,000 to $35,000 (Michigan, Alaska, Delaware, DC, Louisiana, Mississippi, Nevada, Washington) or $10,000 per eligible product in Colorado.
+        </p>
+        <p>
+          Even in zero-cap Food Freedom states, interstate shipping of uninspected cottage food remains prohibited by federal FDA jurisdiction. Online ordering and mail-order shipping are governed strictly within state borders and depend on each state’s specific delivery rule.
+        </p>
+      </article>
+
+      <article class="pl-card p-6 space-y-3 text-sm leading-relaxed text-[#5C544B]">
+        <h2 class="font-editorial text-xl font-bold text-[#1F1B16]">
+          The 5 Federal FDA Elements + State Disclaimer Rules
+        </h2>
+        <p>
+          State cottage food laws exempt small makers from commercial facility licensing, not from basic food safety transparency. Whether you sell sourdough loaves in Texas or fruit jam in Michigan, health inspectors audit the exact same five federal <strong>FDA 21 CFR 101</strong> components alongside your state’s verbatim home-kitchen notice:
+        </p>
+        <ol class="list-decimal pl-5 space-y-2">
+          <li>
+            <strong>Statement of Identity (21 CFR 101.3):</strong> The common or usual name of the food (such as "Sourdough Bread" or "Strawberry Jam") placed prominently on the principal display panel.
+          </li>
+          <li>
+            <strong>Net Quantity of Contents (21 CFR 101.7):</strong> Dual-unit net weight showing both U.S. Customary ounces/pounds and metric grams in the bottom 30% of the front panel (for example, <code>Net Wt. 8.5 oz (241g)</code>). Semi-solid foods such as jam and honey must be labeled by weight, never fluid ounces.
+          </li>
+          <li>
+            <strong>Descending Ingredient Statement (21 CFR 101.4):</strong> Every ingredient listed in descending order of predominance by weight. Compound ingredients (chocolate chips, salted butter, enriched flour, boxed pectin) must declare their supplier sub-ingredients inside parentheses. Ingredients under 2% by weight may follow a <code>Contains 2% or less of:</code> heading.
+          </li>
+          <li>
+            <strong>Big 9 Major Allergens (FALCPA &amp; FASTER Act):</strong> A bold <code>CONTAINS:</code> line covering Milk, Eggs, Fish, Crustacean Shellfish, Tree Nuts (naming the exact species such as Almonds, Walnuts, or Pecans), Peanuts, Wheat, Soybeans, and <strong>Sesame</strong> (mandatory since January 2023).
+          </li>
+          <li>
+            <strong>Producer Name &amp; Physical Address (21 CFR 101.5):</strong> Business or maker name plus street address, city, state, and ZIP code (certain states such as Texas, California, Illinois, Maryland, and Minnesota allow substituting a state-issued registration ID or CFO number for privacy).
+          </li>
+        </ol>
+        <p class="pt-1">
+          <strong>Element #6 (State-Specific Typography):</strong> Pay close attention to mandated casing and point size. {allCapsStates.map((s) => s.name).join(', ')} require verbatim <strong>ALL CAPS</strong> text; Texas and California enforce a 12-point minimum; Michigan enforces an 11-point minimum; and Alabama, Connecticut, Florida, Georgia, Kentucky, and Ohio enforce a 10-point minimum. Twelve states (including Illinois, Colorado, Indiana, Minnesota, Arizona, and Virginia) also require printing the production date on every unit.
+        </p>
+      </article>
+    </div>
+
+    <!-- Cross-Link Strip into 2D State x Food Guides -->
+    <div class="pl-card p-6 bg-white space-y-4">
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 class="font-editorial text-xl font-bold text-[#1F1B16]">
+            Need Product-Specific Compliance? Explore Top 10 States × 3 Cottage Foods
+          </h2>
+          <p class="mt-1 text-xs sm:text-sm text-[#5C544B]">
+            Each State × Food guide combines exact state statutes with FDA 21 CFR 101 sub-ingredient rules, bake/kettle moisture loss math, and Avery/thermal sticker specs.
+          </p>
+        </div>
+        <a href="/foods/" class="pl-btn-sage rounded-lg px-4 py-2 text-xs font-bold whitespace-nowrap">
+          View All 30 State × Food Guides →
+        </a>
+      </div>
+      <div class="grid gap-3 sm:grid-cols-3">
+        {FOOD_CATEGORIES.map((food) => (
+          <div class="rounded-xl border border-[#E5DDD2] bg-[#FBF8F3] p-4 space-y-2">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-[#B84323]">{food.badge}</div>
+            <h3 class="font-editorial text-base font-bold text-[#1F1B16]">{food.name} by State</h3>
+            <p class="text-xs text-[#5C544B] leading-relaxed">{food.moistureOrPhSpec}</p>
+            <div class="flex flex-wrap gap-1.5 pt-1 text-[11px] font-semibold">
+              {['texas', 'california', 'florida', 'new-york', 'ohio'].map((st) => (
+                <a
+                  href={`/foods/${st}-${food.slug}-label/`}
+                  class="rounded border border-[#DCD2C4] bg-white px-2 py-0.5 text-[#1F1B16] hover:border-[#B84323] hover:text-[#B84323]"
+                >
+                  {st === 'new-york' ? 'NY' : st === 'texas' ? 'TX' : st === 'california' ? 'CA' : st === 'florida' ? 'FL' : 'OH'}
+                </a>
+              ))}
+              <a href="/foods/" class="px-1 py-0.5 text-[#B84323] hover:underline">+5 more →</a>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <!-- Conversion CTA Box -->
+    <div class="rounded-2xl border-2 border-[#1F1B16] bg-[#FBF8F3] p-6 sm:p-7 flex flex-wrap items-center justify-between gap-4">
+      <div class="max-w-2xl space-y-1.5">
+        <div class="text-xs font-bold uppercase tracking-wider text-[#2F5D50]">100% Browser-Local · $19.90 Once · Zero Subscription</div>
+        <h2 class="font-editorial text-2xl font-bold text-[#1F1B16]">
+          Auto-Inject Your State Disclaimer Into Avery or Thermal Labels
+        </h2>
+        <p class="text-sm text-[#5C544B]">
+          Select any of the 50 states + DC in PantryLabel Studio to pre-load its verbatim disclaimer at the required point size, sort ingredients descending by weight, scan all 9 FDA allergens, and export 300 DPI PDFs for Avery 5163/5164/22807 or Munbyn/Rollo thermal printers.
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-3">
+        <a href="/studio/?mode=sticker" class="pl-btn-primary rounded-xl px-5 py-3 text-sm font-bold whitespace-nowrap">
+          Launch Sticker Studio →
+        </a>
+        <a href="/exemption-checker/" class="rounded-xl border border-[#1F1B16]/20 bg-white px-4 py-3 text-sm font-semibold text-[#1F1B16] hover:border-[#B84323]">
+          FDA Exemption Check
+        </a>
+      </div>
+    </div>
+
+    <!-- GEO FAQ Section -->
+    <section class="space-y-3">
+      <h2 class="font-editorial text-2xl font-bold text-[#1F1B16]">
+        2026 50-State Cottage Food Laws: Frequently Asked Questions
+      </h2>
+      {faqLd.mainEntity.map((q) => (
+        <div class="pl-card p-5">
+          <h3 class="font-semibold text-sm sm:text-base text-[#1F1B16]">{q.name}</h3>
+          <p class="mt-2 text-sm leading-relaxed text-[#5C544B]">{q.acceptedAnswer.text}</p>
+        </div>
+      ))}
+    </section>
+
+    <p class="text-xs text-[#7A6F64]">
+      <em>Statutory accuracy note: This 2026 index summarizes state-level statutes and public health department rules for educational reference. Counties and municipalities may impose local zoning or farmers market registration requirements; verify final permit details with your state agency listed in the table above.</em>
+    </p>
+  </section>
+</BaseLayout>
+
+<script is:inline>
+  (function () {
+    var tbody = document.getElementById('laws-tbody');
+    var searchInput = document.getElementById('index-search');
+    var countEl = document.getElementById('visible-count');
+    if (!tbody) return;
+
+    var activeFilter = 'all';
+    var nameAsc = true;
+    var capDesc = true;
+
+    function getRows() {
+      return Array.prototype.slice.call(tbody.querySelectorAll('tr.law-row'));
+    }
+
+    function applyFilter() {
+      var q = searchInput ? searchInput.value.trim().toLowerCase() : '';
+      var visible = 0;
+      getRows().forEach(function (tr) {
+        var hay = tr.getAttribute('data-search') || '';
+        var matchSearch = !q || hay.indexOf(q) !== -1;
+        var matchPill = true;
+        if (activeFilter === 'uncapped') matchPill = tr.getAttribute('data-uncapped') === '1';
+        else if (activeFilter === 'capped') matchPill = tr.getAttribute('data-uncapped') === '0';
+        else if (activeFilter === 'wholesale') matchPill = tr.getAttribute('data-wholesale') === '1';
+        else if (activeFilter === 'nopermit') matchPill = tr.getAttribute('data-nopermit') === '1';
+
+        var show = matchSearch && matchPill;
+        tr.style.display = show ? '' : 'none';
+        if (show) visible++;
+      });
+      if (countEl) countEl.textContent = String(visible);
+    }
+
+    if (searchInput) {
+      searchInput.addEventListener('input', applyFilter);
+    }
+
+    document.querySelectorAll('.filter-pill').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        activeFilter = btn.getAttribute('data-filter') || 'all';
+        document.querySelectorAll('.filter-pill').forEach(function (b) {
+          b.className =
+            'filter-pill rounded-full border border-[#DCD2C4] bg-white px-3 py-1 text-xs font-semibold text-[#5C544B] hover:border-[#B84323]';
+        });
+        btn.className =
+          'filter-pill rounded-full border border-[#B84323] bg-[#FDF1EC] px-3 py-1 text-xs font-semibold text-[#B84323]';
+        applyFilter();
+      });
+    });
+
+    document.querySelectorAll('.sort-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var mode = btn.getAttribute('data-sort');
+        var rows = getRows();
+        if (mode === 'name') {
+          rows.sort(function (a, b) {
+            var an = a.getAttribute('data-name') || '';
+            var bn = b.getAttribute('data-name') || '';
+            return nameAsc ? an.localeCompare(bn) : bn.localeCompare(an);
+          });
+          nameAsc = !nameAsc;
+          btn.textContent = nameAsc ? 'Sort: State (A–Z)' : 'Sort: State (Z–A)';
+        } else if (mode === 'cap') {
+          rows.sort(function (a, b) {
+            var ac = Number(a.getAttribute('data-cap') || 0);
+            var bc = Number(b.getAttribute('data-cap') || 0);
+            if (ac === bc) {
+              return (a.getAttribute('data-name') || '').localeCompare(b.getAttribute('data-name') || '');
+            }
+            return capDesc ? bc - ac : ac - bc;
+          });
+          capDesc = !capDesc;
+          btn.textContent = capDesc ? 'Sort: Highest Cap' : 'Sort: Lowest Cap';
+        }
+        rows.forEach(function (r) {
+          tbody.appendChild(r);
+        });
+      });
+    });
+  })();
+</script>
